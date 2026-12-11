@@ -2,13 +2,11 @@
 
 > ⚠️ Bu dosya çözümü içerir.
 
-Veri: `data/vaka1.sqlite` dosyasında. `python3 generators/vaka1_dugun.py` komutuyla yeniden üretilir (tohum: 1907).
+Veri: `data/vaka1.sqlite` dosyasında. Yeniden üretmek için sırayla `python3 generators/vaka1_dugun.py` (tohum: 1907) ve `python3 generators/vaka1_sadelestir.py` çalıştırılır.
 
 ## Olay raporu (oyuncunun okuduğu metin)
 
 > **14 Kasım 2026, Cumartesi.** Bir düğün salonunda 120 kişilik bir düğün yapıldı. Gece 23:30'dan itibaren misafirler mide bulantısı, kusma ve boğazda yanma şikâyetiyle hastaneye başvurmaya başladı.
->
-> Salon yönetimi ve aileler düğün pastasından şüpheleniyor. Pastanenin adı sosyal medyada çoktan dolaşmaya başladı.
 >
 > Hastaneden başvuru kayıtları, salondan misafir listesi, menü ve servis kayıtları sana iletildi. **Zehirlenmenin kaynağını bul.**
 
@@ -19,11 +17,11 @@ Veri: `data/vaka1.sqlite` dosyasında. `python3 generators/vaka1_dugun.py` komut
 | `misafirler` | misafir_id, ad, soyad, yas, taraf (gelin/damat), masa_no |
 | `masalar` | masa_no, konum, garson_id (masanın sorumlu garsonu) |
 | `garsonlar` | garson_id, ad |
-| `menu` | yemek_id, yemek, tur |
-| `siparisler` | misafir_id, yemek_id (kim neyi yedi) |
-| `servis` | servis_id, misafir_id, esya (çatal/bıçak/kaşık/tatlı çatalı/tatlı kaşığı), garson_id, saat |
+| `menu` | yemek_id, yemek, tur (sadece "Ana yemek" ve "Düğün pastası") |
+| `servis` | servis_id, misafir_id, yemek (NULL ise yemek gelmedi), esya (çatal / tatlı çatalı), garson_id, saat |
 | `hastane_basvurulari` | basvuru_id, misafir_id, basvuru_saati, belirtiler, siddet |
-| `lab_sonuclari` | numune_id, numune, sonuc |
+
+Kimse yemek seçmiyor: herkese aynı ana yemek geliyor, tatlıda pasta bazılarına geliyor. `servis` misafir başına iki satır (toplam 238). `siparisler` ve `lab_sonuclari` tabloları kaldırıldı.
 
 ## Gizli gerçek
 Tatlı servisinde garson **Yusuf**'un temiz tatlı çatalları bitmiş. Depodan, üstüne temizlik kimyasalı devrilmiş bir kutudan çatal almış.
@@ -31,8 +29,7 @@ Tatlı servisinde garson **Yusuf**'un temiz tatlı çatalları bitmiş. Depodan,
 - Kutudaki çatallar **7 ve 8 numaralı masalara** ve **9 numaralı masanın ilk 5 kişisine** yetmiş (22:02–22:13).
 - Kutu bitince Yusuf mutfaktan temiz çatal getirip 9 numaralı masanın kalanına onları vermiş (22:33–22:34).
 - Zehirli çatalı alan **22 yetişkin** var. Bunlardan pastayı o çatalla yiyen **19 kişi** zehirlenmiş.
-- **3 kişi** zehirli çatalı almış ama pasta yemediği için çatalı hiç kullanmamış ve sağlam kalmış.
-- Çocuklara tatlı çatalı değil tatlı kaşığı verilmiş, onlar da sağlam.
+- **3 kişi** zehirli çatalı almış ama pastası gelmediği için çatalı hiç kullanmamış ve sağlam kalmış.
 - Pasta kendisi temiz. Pasta yiyen 92 kişiden 73'ü sağlam.
 
 ## Çözüm yolu
@@ -44,9 +41,9 @@ SELECT * FROM hastane_basvurulari ORDER BY basvuru_saati;
 
 **2. Pasta suçlu mu?** Hastaların hepsi pasta yemiş. Pasta çok şüpheli görünüyor.
 ```sql
-SELECT COUNT(*) FROM siparisler WHERE yemek_id = 7;
+SELECT COUNT(*) FROM servis WHERE yemek = 'Düğün pastası';
 ```
-Ama 92 kişi pasta yemiş ve sadece 19'u hasta. Laboratuvar da pastayı temiz bulmuş. **Pasta gerekli ama yeterli değil.** Pastayla birlikte başka bir şey olmalı.
+Ama 92 kişi pasta yemiş ve sadece 19'u hasta. **Pasta gerekli ama yeterli değil.** Pastayla birlikte başka bir şey olmalı.
 
 **3. Hastalar nerede oturuyor?**
 ```sql
@@ -82,17 +79,18 @@ ORDER BY s.saat;
 ## Rapor soruları ve cevap anahtarı
 | # | Soru | Cevap |
 |---|---|---|
-| 1 | Zehirlenmenin kaynağı ne? | Tatlı çatalları (pasta değil) |
-| 2 | Çatalları hangi garson dağıttı? | Yusuf |
-| 3 | Kaç kişi zehirlendi? | 19 |
+| 1 | Kaç kişi zehirlendi? | 19 |
+| 2 | Zehirlenmenin kaynağı ne? (açık uçlu) | İçinde "çatal" geçen cevap ("ana yemek çatalı" hariç) |
+| 3 | Bunu hangi garson servis etti? (devam sorusu, 2. soru doğru bilinince açılır) | Yusuf |
 
 ## Neden işe yaradı? (çözümden sonra gösterilecek açıklama)
 - **Hastaların hepsinin pasta yemiş olması pastayı suçlu yapmaz.** Pasta yiyen 92 kişinin 73'ü sağlam. Pasta zehirlenmenin **yolu** oldu, **kaynağı** değil.
-- **İki koşul birlikte aranmalı.** Zehirlenmek için hem Yusuf'un erken dağıttığı çatalı almak hem de pastayı onunla yemek gerekiyordu. Çatalı alıp pasta yemeyen 3 kişi bunu kanıtlıyor.
+- **İki koşul birlikte aranmalı.** Zehirlenmek için hem Yusuf'un erken dağıttığı çatalı almak hem de pastayı onunla yemek gerekiyordu. Tatlı çatalı gelip pastası gelmeyen 3 kişi bunu kanıtlıyor.
 - **Saat sütunu gizli bir ipucuydu.** 9 numaralı masada 22:13'ten önce ve 22:33'ten sonra dağıtılan çatallar farklı sonuç veriyor.
 
 ## Tasarım notları
 - Bulaşık makineleri çıkarıldı. Bakım tarihleri ipucunu fazla kolay veriyordu.
 - Kural kesin: zehirli çatal + pasta = hasta. Başka hiç kimse hasta değil. Gürültü (ilgisiz başvuru) yok.
 - 9 numaralı masa tasarımın kilidi: oyuncuyu saat sütununa bakmaya zorluyor.
+- Laboratuvar sonuçları kaldırıldı: menüde iki yemek kalınca ikisini de temiz göstermek cevabı ele veriyordu.
 - Zehirli çatalı alıp pasta yemeyen 3 kişi sabit: (masa 7, koltuk 6), (8, 2), (9, 4).

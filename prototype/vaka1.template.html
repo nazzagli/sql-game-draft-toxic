@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Zehir · Vaka 1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -93,13 +94,12 @@ td.null{color:var(--muted);font-style:italic}
         <div class="date">14 Kasım 2026, Cumartesi · Olay raporu</div>
         <h1>Düğün Pastası</h1>
         <p>120 kişilik bir düğünden sonra, gece 23:30'dan itibaren misafirler mide bulantısı, kusma ve boğazda yanma şikâyetiyle hastaneye başvurmaya başladı.</p>
-        <p>Aileler düğün pastasından şüpheleniyor. Pastanenin adı sosyal medyada çoktan dolaşıyor.</p>
         <p>Hastane kayıtları, misafir listesi, menü ve servis kayıtları sana iletildi.</p>
         <p class="task">Zehirlenmenin kaynağını bul ve raporunu yaz.</p>
       </section>
 
       <section class="card">
-        <h2>Tablolar <span class="kbd">tıkla: sütunlar</span></h2>
+        <h2>Tablolar <span class="kbd">tıkla: tümünü göster</span></h2>
         <div class="tables" id="tables"></div>
       </section>
 
@@ -131,21 +131,21 @@ ORDER BY basvuru_saati;</textarea>
       <section class="card">
         <h2>Rapor</h2>
         <form id="report">
-          <label for="q1">1. Zehirlenmenin kaynağı ne?</label>
-          <select id="q1"><option value="">Seç…</option>
-            <option>Düğün pastası</option><option>Etli pilav</option><option>Tavuk şiş</option><option>Haydari</option><option>Ayran</option>
-            <option>Ana yemek çatalları</option><option>Tatlı çatalları</option><option>Kaşıklar</option></select>
-          <label for="q2">2. Bunu hangi garson servis etti?</label>
-          <select id="q2"><option value="">Seç…</option><option>Serdar</option><option>Nilay</option><option>Yusuf</option><option>Hande</option></select>
-          <label for="q3">3. Kaç kişi zehirlendi?</label>
+          <label for="q3">1. Kaç kişi zehirlendi?</label>
           <input type="number" id="q3" min="0" max="200" inputmode="numeric">
+          <label for="q1">2. Zehirlenmenin kaynağı ne?</label>
+          <input type="text" id="q1" autocomplete="off" placeholder="Bulduğun kaynağı kendi kelimelerinle yaz">
+          <div id="q2wrap" hidden>
+            <label for="q2">3. Devam sorusu: Bunu hangi garson servis etti?</label>
+            <select id="q2"><option value="">Seç…</option><option>Serdar</option><option>Nilay</option><option>Yusuf</option><option>Hande</option></select>
+          </div>
           <div class="bar"><span class="kbd" id="rmsg"></span><button class="btn primary" type="submit">Raporu gönder</button></div>
         </form>
         <div class="solved" id="solved" hidden>
           <h3>Vaka çözüldü · +50 XP</h3>
           <ul>
-            <li><strong>Pasta zehirlenmenin yolu oldu, kaynağı değil.</strong> Hastaların hepsi pasta yemişti, ama pasta yiyen 92 kişinin 73'ü sağlamdı. Laboratuvar da pastayı temiz buldu.</li>
-            <li><strong>İki koşul birlikte aranmalıydı.</strong> Zehirlenmek için hem Yusuf'un dağıttığı ilk çatallardan birini almak hem de pastayı onunla yemek gerekiyordu. Çatalı alıp pasta yemeyen 3 kişi sağlam kaldı.</li>
+            <li><strong>Pasta zehirlenmenin yolu oldu, kaynağı değil.</strong> Hastaların hepsi pasta yemişti, ama pasta yiyen 92 kişinin 73'ü sağlamdı.</li>
+            <li><strong>İki koşul birlikte aranmalıydı.</strong> Zehirlenmek için hem Yusuf'un dağıttığı ilk çatallardan birini almak hem de pastayı onunla yemek gerekiyordu. Tatlı çatalı gelip pastası gelmeyen 3 kişi sağlam kaldı.</li>
             <li><strong>Saat sütunu gizli ipucuydu.</strong> 9 numaralı masada 22:13'ten önce dağıtılan çatallarda hastalar var, 22:33'ten sonrakilerde yok. Yusuf'un temiz çatalları bitince depodan aldığı kutunun üstüne temizlik kimyasalı devrilmişti. Kutu bitince mutfaktan temiz çatal getirdi.</li>
           </ul>
         </div>
@@ -168,14 +168,14 @@ const bytes=()=>Uint8Array.from(atob(DB_B64),c=>c.charCodeAt(0));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 const HINTS=[
-  ['Nereden başlamalı?','Önce hastaları tanı: <code>SELECT * FROM hastane_basvurulari</code>. Sonra pastayı kimlerin yediğine bak: <code>siparisler</code> tablosunda pastanın <code>yemek_id</code> değeri 7.'],
+  ['Nereden başlamalı?','Önce hastaları tanı: <code>SELECT * FROM hastane_basvurulari</code>. Sonra pastayı kimlerin yediğine bak: <code>servis</code> tablosunda <code>yemek = \'Düğün pastası\'</code> olan satırlar.'],
   ['Pasta gerçekten suçlu mu?','Pasta yiyen kaç kişi var, bunların kaçı hasta? Hastalar hangi masalarda oturuyor? <code>JOIN</code> ile <code>misafirler</code> tablosunu bağla ve <code>GROUP BY masa_no</code> kullan.'],
-  ['Pastayla birlikte ne geldi?','<code>servis</code> tablosuna bak: tatlıyla birlikte kime hangi eşyayı hangi garson, saat kaçta getirdi? 9 numaralı masadaki saatleri karşılaştır.'],
+  ['Pastayla birlikte ne geldi?','<code>servis</code> tablosuna bak: tatlı çatalını kime hangi garson, saat kaçta getirdi? Pasta herkese gelmiş mi? 9 numaralı masadaki saatleri karşılaştır.'],
 ];
 
 function trError(msg){
   let m;
-  if(m=msg.match(/no such table: (\S+)/))return [`<code>${esc(m[1])}</code> adında bir tablo yok.`,'Soldaki tablo listesindeki adları kullan. Türkçe karakterler yok: <code>siparisler</code>, <code>misafirler</code>.'];
+  if(m=msg.match(/no such table: (\S+)/))return [`<code>${esc(m[1])}</code> adında bir tablo yok.`,'Soldaki tablo listesindeki adları kullan. Türkçe karakterler yok: <code>misafirler</code>, <code>hastane_basvurulari</code>.'];
   if(m=msg.match(/no such column: (\S+)/))return [`<code>${esc(m[1])}</code> adında bir sütun yok.`,'Bir metni arıyorsan tırnak içine almayı unutmuş olabilirsin: <code>WHERE ad = \'Yusuf\'</code>. Ya da sütunun adı farklı, tabloya tıklayıp bak.'];
   if(m=msg.match(/ambiguous column name: (\S+)/))return [`<code>${esc(m[1])}</code> sütunu birden fazla tabloda var.`,'Önüne hangi tablodan geldiğini yaz: <code>misafirler.misafir_id</code> ya da kısaltmayla <code>m.misafir_id</code>.'];
   if(m=msg.match(/near "(.*)": syntax error/))return [`<code>${esc(m[1])}</code> civarında yazım hatası var.`,'Virgülleri, parantezleri ve tırnakları kontrol et. Anahtar kelimelerin sırası: SELECT → FROM → JOIN → WHERE → GROUP BY → HAVING → ORDER BY.'];
@@ -201,14 +201,16 @@ function run(){
 function loadDB(){db=new SQL.Database(bytes());renderTables()}
 function renderTables(){
   const names=db.exec("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")[0].values.map(v=>v[0]);
+  const ORDER=['hastane_basvurulari','misafirler','masalar','menu','garsonlar','servis'];
+  names.sort((a,b)=>{const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
   $('tables').innerHTML=names.map(n=>{const cnt=db.exec(`SELECT COUNT(*) FROM "${n}"`)[0].values[0][0];
     const cols=db.exec(`PRAGMA table_info("${n}")`)[0].values.map(c=>`<code>${esc(c[1])}</code> <span>${esc(c[2]||'').toLowerCase()}</span>`).join(', ');
-    return `<button class="tbl" aria-expanded="false" data-t="${n}">${n}<small>${cnt} satır</small></button><div class="cols" hidden>${cols}<br><button class="hintlink btn" style="margin-top:6px;padding:4px 10px;font-size:12px" data-q="${n}">İlk 20 satırı göster</button></div>`}).join('');
+    return `<button class="tbl" aria-expanded="false" data-t="${n}">${n}<small>${cnt} satır</small></button><div class="cols" hidden>${cols}</div>`}).join('');
 }
 $('tables').addEventListener('click',e=>{
-  const q=e.target.closest('[data-q]');if(q){$('sql').value=`SELECT * FROM ${q.dataset.q}\nLIMIT 20;`;run();return}
   const b=e.target.closest('.tbl');if(!b)return;const open=b.getAttribute('aria-expanded')==='true';
-  b.setAttribute('aria-expanded',!open);b.nextElementSibling.hidden=open;
+  $('tables').querySelectorAll('.tbl').forEach(x=>{x.setAttribute('aria-expanded','false');x.nextElementSibling.hidden=true});
+  if(!open){b.setAttribute('aria-expanded','true');b.nextElementSibling.hidden=false;$('sql').value=`SELECT * FROM ${b.dataset.t};`;run()}
 });
 
 $('hints').innerHTML=HINTS.map((h,i)=>`<div class="hint"><button data-h="${i}">İpucu ${i+1}: ${h[0]}</button><p hidden>${h[1]}</p></div>`).join('');
@@ -221,13 +223,17 @@ $('reset').onclick=()=>{loadDB();$('out').innerHTML='<div class="empty">Veritaba
 let xp=0;
 $('report').addEventListener('submit',e=>{
   e.preventDefault();
-  const ans=[[$('q1'),'Tatlı çatalları'],[$('q2'),'Yusuf'],[$('q3'),'19']];
-  let ok=0;
+  const ans=[[$('q3'),'19'],[$('q1'),v=>{const t=v.toLocaleLowerCase('tr').replace(/ç/g,'c').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o');
+      return /catal/.test(t)&&!/ana yemek/.test(t)}],[$('q2'),'Yusuf']];
+  let ok=0,sourceOk=false;
   ans.forEach(([el,want],i)=>{const lab=document.querySelector(`label[for="${el.id}"]`);lab.querySelector('.mark')?.remove();
-    const good=el.value.trim()===want;if(good)ok++;
+    if(el.id==='q2'&&$('q2wrap').hidden)return;
+    const good=typeof want==='function'?want(el.value):el.value.trim()===want;if(good)ok++;
+    if(el.id==='q1')sourceOk=good;
     if(el.value!=='')lab.insertAdjacentHTML('beforeend',`<span class="mark ${good?'ok':'bad'}">${good?'✓':'✗'}</span>`)});
+  if(sourceOk&&$('q2wrap').hidden){$('q2wrap').hidden=false;$('q2').focus();$('rmsg').textContent='Kaynağı buldun. Bir soru daha var.';return}
   if(ok===3){$('solved').hidden=false;$('rmsg').textContent='';if(!xp){xp=50;$('xp').innerHTML='Rütbe: Stajyer · <b>50</b> XP'}}
-  else $('rmsg').textContent=`${ok}/3 doğru. Verilere tekrar bak.`;
+  else $('rmsg').textContent=`${ok}/${$('q2wrap').hidden?2:3} doğru. Verilere tekrar bak.`;
 });
 
 try{$('notes').value=localStorage.getItem('zehir-v1-notes')||''}catch(_){}
@@ -235,3 +241,5 @@ $('notes').addEventListener('input',()=>{try{localStorage.setItem('zehir-v1-note
 
 initSqlJs().then(S=>{SQL=S;loadDB();run()}).catch(()=>{$('out').innerHTML='<div class="err"><b>SQLite yüklenemedi.</b><div>Sayfayı yenilemeyi dene.</div></div>'});
 </script>
+
+</body></html>
