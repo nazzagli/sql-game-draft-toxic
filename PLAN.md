@@ -15,10 +15,12 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 - [ ] Tekrar eden karakterler (vakaları veren amir, laboratuvar arkadaşı) — sonra
 
 ### 2. Vaka 1 — Düğün Pastası: veri
-- [ ] Şema: `misafirler`, `masalar`, `menu`, `siparisler`, `servis`, `bulasik_partileri`, `semptomlar`, `lab_sonuclari`
-- [ ] Python veri üreteci (gizli kaynak → tutarlı veri, yanıltıcı ipuçları)
-- [ ] Cevap anahtarı ve rapor soruları
-- [ ] "Bu sorgu neden işe yaradı?" açıklamaları
+- [x] Şema: 10 tablo (bkz. docs/vaka1.md)
+- [x] Python veri üreteci: `generators/vaka1_dugun.py` → `data/vaka1.sqlite`
+- [x] Olay raporu metni
+- [x] Cevap anahtarı ve rapor soruları (taslak)
+- [x] "Bu sorgu neden işe yaradı?" açıklamaları (taslak)
+- [ ] Veriyi bir kez elle oynayıp zorluğu kontrol et
 
 ### 3. Vaka ekranı
 - [ ] React + Vite + sql.js kurulumu
@@ -52,3 +54,4 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 - Zehir fikri ve vaka yapısı belirlendi.
 - Repo kuruldu.
 - K-7 fikri bırakıldı: vakalar birbirinden bağımsız olacak.
+- Vaka 1'in veri üreteci yazıldı. 120 misafir, 15 tepsi, 3 makine. 3. makineden çatal alan 40 kişiden 31'i hastalanıyor. Pasta yiyenlerle yemeyenlerde hastalanma oranı neredeyse aynı (%23 / %25). Araya ilgisiz 2 başvuru (alerji, alkol) gürültü olarak eklendi.

@@ -17,4 +17,5 @@ React + Vite + [sql.js](https://sql.js.org) (tarayıcıda SQLite). Sunucu yok, s
 
 ## Belgeler
 - [PLAN.md](PLAN.md): yol haritası ve ilerleme günlüğü
-- [docs/hikaye.md](docs/hikaye.md): hikaye defteri, K-7 ve vakalar
+- [docs/hikaye.md](docs/hikaye.md): hikaye defteri ve vaka listesi
+- [docs/vaka1.md](docs/vaka1.md): Vaka 1 tasarımı ve çözümü (⚠️ spoiler)
