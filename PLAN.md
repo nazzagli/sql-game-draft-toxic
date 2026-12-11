@@ -10,12 +10,12 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 ### 1. Hikaye defteri
 - [x] Ana fikir: toksikolog, zehirlenme vakaları
 - [x] Vaka listesi ve öğrettiği SQL konuları
-- [x] Vaka 1'in ana fikri: suçlu pasta değil, kötü yıkanmış çatallar
+- [x] Vaka 1'in ana fikri: suçlu pasta değil, garsonun dağıttığı zehirli çatallar
 - [x] Vakalar birbirine bağlı değil, her biri ayrı bir olay
 - [ ] Tekrar eden karakterler (vakaları veren amir, laboratuvar arkadaşı) — sonra
 
 ### 2. Vaka 1 — Düğün Pastası: veri
-- [x] Şema: 10 tablo (bkz. docs/vaka1.md)
+- [x] Şema: 8 tablo (bkz. docs/vaka1.md)
 - [x] Python veri üreteci: `generators/vaka1_dugun.py` → `data/vaka1.sqlite`
 - [x] Olay raporu metni
 - [x] Cevap anahtarı ve rapor soruları (taslak)
@@ -46,6 +46,7 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 | 2026-12-11 | Yapı: SQL Noir gibi bağımsız vaka dosyaları. "Her gün yeni veri" yapısı kafa karıştırdığı için bırakıldı. |
 | 2026-12-11 | Kilitler XP ile açılır, ücret yok. |
 | 2026-12-11 | Vaka 1'in kaynağı pasta değil, 3 numaralı makinede kötü yıkanan çatallar. |
+| 2026-12-11 | Vaka 1 değişti: bulaşık makineleri çıkarıldı (ipucunu fazla kolay veriyordu). Kaynak garson Yusuf'un dağıttığı çatallar. Sadece onun çatalını alanlar hastalanıyor, gürültü yok. |
 | 2026-12-11 | Vakalar arasında ortak hikaye (K-7) yok. Her vaka ayrı. Şimdilik sadece Vaka 1'e odaklanılıyor. |
 
 ## İlerleme günlüğü
@@ -55,3 +56,4 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 - Repo kuruldu.
 - K-7 fikri bırakıldı: vakalar birbirinden bağımsız olacak.
 - Vaka 1'in veri üreteci yazıldı. 120 misafir, 15 tepsi, 3 makine. 3. makineden çatal alan 40 kişiden 31'i hastalanıyor. Pasta yiyenlerle yemeyenlerde hastalanma oranı neredeyse aynı (%23 / %25). Araya ilgisiz 2 başvuru (alerji, alkol) gürültü olarak eklendi.
+- Vaka 1 yeniden tasarlandı: makineler çıktı, suçlu garson Yusuf. 7, 8, 9 numaralı masalar tamamen, 10 numaralı masa yarı yarıya etkilendi. Toplam 32 hasta. Yusuf'un masalarında sağlam kalan 3 kişi ipucu: 2 çocuk (çatal yerine kaşık) ve yemekten önce ayrılan 1 kişi.

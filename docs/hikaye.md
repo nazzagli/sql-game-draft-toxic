@@ -21,25 +21,8 @@ Rütbeler: Stajyer → Araştırmacı → Uzman → Baş Toksikolog.
 
 ## Vaka 1 — Düğün Pastası
 
-**Olay:** Bir düğünden sonraki gece onlarca misafir mide bulantısı ve baş dönmesiyle hastaneye başvuruyor. Herkes düğün pastasından şüpheleniyor.
+**Olay:** Bir düğünden sonraki gece onlarca misafir mide bulantısı ve kusmayla hastaneye başvuruyor. Herkes düğün pastasından şüpheleniyor.
 
-**Gerçek:** Suçlu pasta değil. Bazı **çatallar** 3 numaralı bulaşık makinesinde yıkanmış. Makinenin durulama adımı arızalı, çatallarda deterjan kalıntısı kalmış. Hastaların ortak noktası yedikleri yemek değil, masalarına giden çatal partisi.
+**Gerçek:** Suçlu pasta değil, **garson Yusuf'un hatası.** Temiz çatallar bitince depodan, üstüne temizlik kimyasalı devrilmiş bir kutudan çatal almış. Yusuf'un getirdiği çatalı kullanan herkes zehirleniyor, başka kimse zehirlenmiyor. Yusuf'un 3 masasının tamamı ve yardım ettiği bir masanın yarısı etkileniyor.
 
-**Oyuncunun yolu:**
-1. Hastaları listeler (SELECT, WHERE).
-2. Pastayı kontrol eder: pastayı yiyip sağlam kalanlar var, hiç yemeyip hastalananlar da var. Yemek açıklaması tutmuyor.
-3. `servis` tablosunu bulur: hangi masaya hangi tepsiden çatal bıçak gitti.
-4. `bulasik_partileri` tablosuyla birleştirir (JOIN): hastaların hepsinin çatalı 3 numaralı makineden.
-5. Makinenin bakım kaydı: 3 numaralı makinenin bakımı aylardır yapılmamış.
-
-**Yanıltıcı ipuçları (taslak):**
-- Pastayı yiyip hastalanmayan biri (çatalı başka partiden).
-- Pasta yemeyip hastalanan biri (aynı masada, çatalı 3. makineden).
-- Aynı masada oturup farklı tepsilerden servis alan iki kişi.
-
-**Rapor soruları (taslak):**
-1. Zehirlenmenin kaynağı ne?
-2. Kaç kişi etkilendi?
-3. Hangi makine / parti sorumlu?
-
-**Öğrettiği ders:** İlk bakılan tablo her zaman cevap değildir. Asıl bağlantı fark edilmeyen bir tabloda olabilir.
+Ayrıntılı tasarım ve çözüm: [vaka1.md](vaka1.md) (⚠️ spoiler)

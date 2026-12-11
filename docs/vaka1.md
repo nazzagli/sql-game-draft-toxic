@@ -17,18 +17,24 @@ Veri: `data/vaka1.sqlite` dosyasında. `python3 generators/vaka1_dugun.py` komut
 | Tablo | İçerik |
 |---|---|
 | `misafirler` | misafir_id, ad, soyad, yas, taraf (gelin/damat), masa_no |
-| `masalar` | masa_no, konum, garson_id |
+| `masalar` | masa_no, konum, garson_id (masanın sorumlu garsonu) |
 | `garsonlar` | garson_id, ad |
 | `menu` | yemek_id, yemek, tur |
 | `siparisler` | misafir_id, yemek_id (kim neyi yedi) |
-| `servis` | misafir_id, tepsi_no (kimin çatal bıçağı hangi tepsiden geldi) |
-| `bulasik_partileri` | tepsi_no, makine_no, yikama_saati, gorevli |
-| `makineler` | makine_no, model, son_bakim |
+| `servis` | servis_id, misafir_id, esya (çatal/bıçak/kaşık), garson_id (eşyayı getiren garson), saat |
 | `hastane_basvurulari` | basvuru_id, misafir_id, basvuru_saati, belirtiler, siddet |
 | `lab_sonuclari` | numune_id, numune, sonuc |
 
 ## Gizli gerçek
-3 numaralı bulaşık makinesinin (Winterhalter PT-M) durulama adımı arızalı. Son bakımı 11 Mart 2026'da yapılmış, yani 8 aydır bakım görmemiş. Bu makinede yıkanan 3, 6, 9, 12 ve 15 numaralı tepsilerdeki çatal bıçaklarda deterjan kalıntısı kalmış. Bu tepsilerden servis alan 40 kişiden 31'i zehirlenmiş.
+Garson **Yusuf** temiz çatallar bitince depodaki bir kutudan çatal almış. Kutunun üstüne bir temizlik kimyasalı devrilmiş ve Yusuf bunu fark etmemiş. **Yusuf'un getirdiği çatalı kullanan herkes zehirlenmiş, başka kimse zehirlenmemiş.**
+
+- Yusuf'un kendi masaları olan **7, 8 ve 9** numaralı masalarda çatal alan herkes hasta.
+- **10 numaralı masanın** sorumlusu Hande. Ama Hande yoğun olduğu için masanın yarısına (5 kişi) çatalı Yusuf getirmiş. O 5 kişi hasta, diğer 5 kişi sağlam.
+- Toplam **32 kişi** zehirlenmiş.
+
+Yusuf'un masalarında sağlam kalan 3 kişi var. Bunlar ipucu:
+- **2 çocuk:** Çocuklara çatal değil sadece kaşık verilmiş.
+- **1 misafir yemekten önce ayrılmış:** Sipariş ve servis kaydı yok.
 
 ## Çözüm yolu
 
@@ -36,49 +42,48 @@ Veri: `data/vaka1.sqlite` dosyasında. `python3 generators/vaka1_dugun.py` komut
 ```sql
 SELECT * FROM hastane_basvurulari ORDER BY basvuru_saati;
 ```
-33 başvuru var. Dikkatli bakınca 2 tanesi diğerlerinden farklı:
-- 21:15'te "ciltte kızarıklık, kaşıntı": yemekten önce, alerji.
-- 03:40'ta "baş ağrısı, baş dönmesi": büyük ihtimalle alkol.
+32 başvuru var, belirtiler birbirine benziyor.
 
-Geriye kalan **31 kişi** zehirlenme vakası.
-
-**2. Pasta suçlu mu?** (JOIN, WHERE)
+**2. Pasta suçlu mu?** (JOIN, WHERE, alt sorgu)
 ```sql
-SELECT m.ad, m.soyad
+SELECT COUNT(*)
+FROM hastane_basvurulari
+WHERE misafir_id NOT IN (SELECT misafir_id FROM siparisler WHERE yemek_id = 7);
+```
+Hastaların 10'u hiç pasta yememiş. Pasta yiyen 89 kişiden 67'si de sağlam. **Pasta açıklama değil.** Laboratuvar da yemeklerin hepsini temiz bulmuş.
+
+**3. Hastalar nerede oturuyor?** (JOIN, GROUP BY)
+```sql
+SELECT m.masa_no, COUNT(*) AS hasta
 FROM hastane_basvurulari h
 JOIN misafirler m ON m.misafir_id = h.misafir_id
-WHERE h.misafir_id NOT IN (SELECT misafir_id FROM siparisler WHERE yemek_id = 7);
+GROUP BY m.masa_no;
 ```
-Hastaların 10'u hiç pasta yememiş. Pasta yiyen 88 kişiden 67'si de sağlam. **Pasta açıklama değil.** Laboratuvar da yemeklerin hepsini temiz bulmuş.
+Hastalar sadece 7, 8, 9 ve 10 numaralı masalarda. 7, 8 ve 9'un garsonu Yusuf. Ama 10'un garsonu Hande ve orada sadece 5 kişi hasta. **Garson tek başına açıklama değil gibi görünüyor.**
 
-**3. Başka ortak nokta ne?** Oyuncu `servis` ve `bulasik_partileri` tablolarını fark eder.
+**4. Servis kaydına bak** (çoklu JOIN)
 ```sql
-SELECT b.makine_no, COUNT(*) AS hasta_sayisi
-FROM hastane_basvurulari h
-JOIN servis s ON s.misafir_id = h.misafir_id
-JOIN bulasik_partileri b ON b.tepsi_no = s.tepsi_no
-GROUP BY b.makine_no;
+SELECT g.ad, s.esya, COUNT(*) AS kisi, COUNT(h.basvuru_id) AS hasta
+FROM servis s
+JOIN garsonlar g ON g.garson_id = s.garson_id
+LEFT JOIN hastane_basvurulari h ON h.misafir_id = s.misafir_id
+GROUP BY g.ad, s.esya;
 ```
-Hastaların hepsi (gürültü olan 2 kişi hariç) **3 numaralı makineden** çatal almış.
-
-**4. Doğrulama**
-```sql
-SELECT * FROM makineler;
-```
-3 numaralı makinenin son bakımı 2026-03-11. Diğerleri Eylül ve Ekim'de bakım görmüş.
+**Yusuf'un getirdiği çatalı alan 32 kişinin 32'si hasta.** Yusuf'un getirdiği başka bir şey yok. 10 numaralı masada hasta olan 5 kişinin çatalını da Yusuf getirmiş.
 
 ## Rapor soruları ve cevap anahtarı
 | # | Soru | Cevap |
 |---|---|---|
-| 1 | Zehirlenmenin kaynağı ne? | Çatal bıçaklardaki deterjan kalıntısı (pasta değil) |
-| 2 | Hangi bulaşık makinesi sorumlu? | 3 |
-| 3 | Kaç kişi zehirlendi? | 31 |
+| 1 | Zehirlenmenin kaynağı ne? | Çatallar (pasta değil) |
+| 2 | Çatalları hangi garson dağıttı? | Yusuf |
+| 3 | Kaç kişi zehirlendi? | 32 |
 
 ## Neden işe yaradı? (çözümden sonra gösterilecek açıklama)
-- **Hastaların çoğunun pasta yemiş olması pastayı suçlu yapmaz.** Misafirlerin %73'ü pasta yemiş. Hasta olanlarla olmayanlarda pasta yeme oranı neredeyse aynı. Bir şeyin suçlu olması için **onu yapanlarda belirgin şekilde daha sık** görülmesi gerekir.
-- **JOIN gizli bağlantıyı ortaya çıkardı.** Hasta listesi tek başına bir şey söylemiyordu. `servis` ve `bulasik_partileri` tablolarıyla birleşince ortak nokta göründü.
-- **Veriyi temizlemek de işin parçası.** Aynı tabloda olan her başvuru aynı olaya ait değil. Saat ve belirtiler farklı olan kayıtları ayırmak gerekiyordu.
+- **Hastaların çoğunun pasta yemiş olması pastayı suçlu yapmaz.** Misafirlerin çoğu pasta yemiş. Hasta olanlarla olmayanlarda pasta yeme oranı neredeyse aynı. Bir şeyin suçlu olması için **onu yapanlarda belirgin şekilde daha sık** görülmesi gerekir.
+- **`masalar` tablosu yarım bir hikaye anlatıyordu.** Masanın sorumlu garsonu, o masaya her şeyi getiren kişi olmayabilir. Gerçek, daha ayrıntılı olan `servis` tablosundaydı.
+- **İstisnalar ipucudur.** Yusuf'un masalarında sağlam kalan çocuklar çatal almamıştı. Bu, kaynağın çatal olduğunu doğruluyor.
 
 ## Tasarım notları
-- Aynı masada hem zehirli hem temiz tepsiden servis alan misafirler var (12 masanın hepsinde). Böylece "masa" ya da "garson" da yanlış bir iz oluyor.
-- Zehirli çatalı alanların %85'i hastalanıyor, hepsi değil. Gerçek hayattaki gibi.
+- Bulaşık makineleri çıkarıldı. Bakım tarihleri ipucunu fazla kolay veriyordu.
+- Zehirli çatalı alan herkes hastalanıyor, başka kimse hastalanmıyor. Gürültü (ilgisiz başvuru) yok. İlk vaka olduğu için kesin ve çözülebilir olması önemli.
+- 10 numaralı masa tasarımın kilidi: oyuncuyu `masalar` tablosundan `servis` tablosuna geçmeye zorluyor.
