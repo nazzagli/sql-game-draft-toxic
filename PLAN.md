@@ -15,7 +15,7 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 - [ ] Tekrar eden karakterler (vakaları veren amir, laboratuvar arkadaşı) — sonra
 
 ### 2. Vaka 1 — Düğün Pastası: veri
-- [x] Şema: 8 tablo (bkz. docs/vaka1.md)
+- [x] Şema: 6 tablo (bkz. docs/vaka1.md)
 - [x] Python veri üreteci: `generators/vaka1_dugun.py` → `data/vaka1.sqlite`
 - [x] Olay raporu metni
 - [x] Cevap anahtarı ve rapor soruları (taslak)
@@ -49,6 +49,7 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 | 2026-12-11 | Vaka 1'in kaynağı pasta değil, 3 numaralı makinede kötü yıkanan çatallar. |
 | 2026-12-11 | Vaka 1 değişti: bulaşık makineleri çıkarıldı (ipucunu fazla kolay veriyordu). Kaynak garson Yusuf'un dağıttığı çatallar. Sadece onun çatalını alanlar hastalanıyor, gürültü yok. |
 | 2026-12-11 | Vaka 1 güncellendi: Hande çıkarıldı. Yusuf'un kutusundaki zehirli çatallar 7, 8 ve 9'un yarısına yetiyor, sonra temiz çatal veriyor. Zehirli çatalı alıp pasta yemeyenler sağlam. |
+| 2026-12-11 | Vaka 1 sadeleştirildi: seçim yok, `siparisler` ve `lab_sonuclari` kaldırıldı, `servis` misafir başına iki satır (yemek + eşya). Kaynak sorusu açık uçlu, garson sorusu devam sorusu. |
 | 2026-12-11 | Vakalar arasında ortak hikaye (K-7) yok. Her vaka ayrı. Şimdilik sadece Vaka 1'e odaklanılıyor. |
 
 ## İlerleme günlüğü
@@ -61,3 +62,5 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 - Vaka 1 yeniden tasarlandı: makineler çıktı, suçlu garson Yusuf. 7, 8, 9 numaralı masalar tamamen, 10 numaralı masa yarı yarıya etkilendi. Toplam 32 hasta. Yusuf'un masalarında sağlam kalan 3 kişi ipucu: 2 çocuk (çatal yerine kaşık) ve yemekten önce ayrılan 1 kişi.
 - Vaka 1 tekrar güncellendi: Hande çıktı. Kural artık "zehirli tatlı çatalı + pasta = hasta". 19 hasta. 9 numaralı masada çatallar saatle ayrışıyor (22:13'e kadar zehirli, 22:33'ten sonra temiz).
 - İlk oynanabilir prototip yapıldı: olay raporu, tablolar, ipuçları, sorgu editörü, Türkçe hata mesajları, rapor formu ve XP.
+- Prototip sadeleştirildi: `generators/vaka1_sadelestir.py` eklendi (bıçak/kaşık ve seçmeli yemekler çıktı, `siparisler` ve `lab_sonuclari` kaldırıldı). Tabloya tıklayınca tüm satırlar gösteriliyor. Rapor sırası: kaç kişi → kaynak (açık uçlu, "çatal" yeterli) → garson (devam sorusu). Olay raporundan "aileler pastadan şüpheleniyor" paragrafı çıkarıldı.
+- Sıradaki: sitenin arayüzü.
