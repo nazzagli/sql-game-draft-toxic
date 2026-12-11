@@ -2,7 +2,7 @@
 
 > Taslak aşamasında.
 
-**Zehir**, SQL öğreten hikayeli bir tarayıcı oyunu. Oyuncu bir toksikolog. Her vakada bir zehirlenme olayının kaynağını, elindeki veritabanını sorgulayarak buluyor. Vakaların hepsinde aynı tanımlanamayan bileşik, **K-7**, çıkıyor. Son vakada bunun nereden geldiği ortaya çıkıyor.
+**Zehir**, SQL öğreten hikayeli bir tarayıcı oyunu. Oyuncu bir toksikolog. Her vakada bir zehirlenme olayının kaynağını, elindeki veritabanını sorgulayarak buluyor. Her vaka kendi başına bir hikaye.
 
 ## Neden farklı
 - Çoğu SQL oyunu dedektif/cinayet temalı. Zehir bilim ve salgın araştırması üzerine.

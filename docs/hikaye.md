@@ -3,9 +3,9 @@
 ## Ana fikir
 Oyuncu bir **toksikolog**. Halk sağlığı biriminde çalışıyor. Her vaka bir zehirlenme olayı: oyuncu kayıtları sorgulayarak kaynağı buluyor ve bir rapor yazıyor.
 
-Her vakanın numunesinde tanımlanamayan aynı bileşik çıkıyor: **K-7**. İlk vakalarda kimse önemsemiyor. Vakalar ilerledikçe K-7'nin tesadüf olmadığı anlaşılıyor. Finalde (Sıfırıncı Hasta) kimin, neden yaptığı ortaya çıkıyor.
+**Vakalar birbirine bağlı değil.** Her biri kendi başına bir olay, kendi veritabanı ve kendi çözümü var. Ortak bir kötü adam ya da gizli bir bileşik yok.
 
-> **Açık soru:** K-7'yi kim yapıyor ve neden? (bkz. PLAN.md, adım 1)
+> Şu an sadece Vaka 1 üzerinde çalışılıyor. Diğer vakalar fikir olarak duruyor, ayrıntılandırılmadı.
 
 ## Vakalar
 | Seviye | Vaka | Hikaye | SQL | XP |
@@ -15,7 +15,7 @@ Her vakanın numunesinde tanımlanamayan aynı bileşik çıkıyor: **K-7**. İl
 | Orta | Sessiz Fabrika | İşçiler hastalanıyor, ama sadece bazı vardiyalarda. | JOIN, tarih işlemleri, HAVING | 200 |
 | Orta | Hatalı Parti | Kirlenmiş bir ilaç partisini depodan eczaneye kadar izle. | çoklu JOIN, alt sorgu, CTE | 300 |
 | İleri | Deneme | Bir ilaç toplamda iyi görünüyor, gruplara ayırınca ölümcül çıkıyor (Simpson paradoksu). | çok sütunlu GROUP BY, CASE | 500 |
-| İleri | Sıfırıncı Hasta | Bütün vakalar birleşiyor. Laboratuvar kayıtları sonradan değiştirilmiş. Bozuk kayıtları düzelt. | window (LAG), UPDATE, transaction / ROLLBACK | 1000 |
+| İleri | Sıfırıncı Hasta | Laboratuvar kayıtları sonradan değiştirilmiş. Bozuk kayıtları bul ve düzelt. | window (LAG), UPDATE, transaction / ROLLBACK | 1000 |
 
 Rütbeler: Stajyer → Araştırmacı → Uzman → Baş Toksikolog.
 
@@ -30,7 +30,7 @@ Rütbeler: Stajyer → Araştırmacı → Uzman → Baş Toksikolog.
 2. Pastayı kontrol eder: pastayı yiyip sağlam kalanlar var, hiç yemeyip hastalananlar da var. Yemek açıklaması tutmuyor.
 3. `servis` tablosunu bulur: hangi masaya hangi tepsiden çatal bıçak gitti.
 4. `bulasik_partileri` tablosuyla birleştirir (JOIN): hastaların hepsinin çatalı 3 numaralı makineden.
-5. Laboratuvar sonucu: çatallardaki kalıntıda tanımlanamayan bir bileşik var, **K-7**.
+5. Makinenin bakım kaydı: 3 numaralı makinenin bakımı aylardır yapılmamış.
 
 **Yanıltıcı ipuçları (taslak):**
 - Pastayı yiyip hastalanmayan biri (çatalı başka partiden).

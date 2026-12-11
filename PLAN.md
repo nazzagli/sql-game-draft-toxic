@@ -8,12 +8,11 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 ## Adımlar
 
 ### 1. Hikaye defteri
-- [x] Ana fikir: toksikolog, zehirlenme vakaları, K-7 bileşiği
+- [x] Ana fikir: toksikolog, zehirlenme vakaları
 - [x] Vaka listesi ve öğrettiği SQL konuları
 - [x] Vaka 1'in ana fikri: suçlu pasta değil, kötü yıkanmış çatallar
-- [ ] K-7'nin sırrı: kim yapıyor, neden, finalde ne açığa çıkacak
-- [ ] Tekrar eden karakterler (vakaları veren amir, laboratuvar arkadaşı)
-- [ ] Her vakaya gömülecek K-7 ipuçları
+- [x] Vakalar birbirine bağlı değil, her biri ayrı bir olay
+- [ ] Tekrar eden karakterler (vakaları veren amir, laboratuvar arkadaşı) — sonra
 
 ### 2. Vaka 1 — Düğün Pastası: veri
 - [ ] Şema: `misafirler`, `masalar`, `menu`, `siparisler`, `servis`, `bulasik_partileri`, `semptomlar`, `lab_sonuclari`
@@ -45,9 +44,11 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 | 2026-12-11 | Yapı: SQL Noir gibi bağımsız vaka dosyaları. "Her gün yeni veri" yapısı kafa karıştırdığı için bırakıldı. |
 | 2026-12-11 | Kilitler XP ile açılır, ücret yok. |
 | 2026-12-11 | Vaka 1'in kaynağı pasta değil, 3 numaralı makinede kötü yıkanan çatallar. |
+| 2026-12-11 | Vakalar arasında ortak hikaye (K-7) yok. Her vaka ayrı. Şimdilik sadece Vaka 1'e odaklanılıyor. |
 
 ## İlerleme günlüğü
 ### 2026-12-11
 - Rakip SQL oyunları incelendi (SQL Murder Mystery, SQL Noir, SQL Island, Lost at SQL, Query the Murder…). Bulunan boşluklar: tür tekdüzeliği, veri değiştirmenin hiç olmaması, açıklama eksikliği.
 - Zehir fikri ve vaka yapısı belirlendi.
 - Repo kuruldu.
+- K-7 fikri bırakıldı: vakalar birbirinden bağımsız olacak.
