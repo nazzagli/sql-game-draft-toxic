@@ -10,7 +10,7 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 ### 1. Hikaye defteri
 - [x] Ana fikir: toksikolog, zehirlenme vakaları
 - [x] Vaka listesi ve öğrettiği SQL konuları
-- [x] Vaka 1'in ana fikri: suçlu pasta değil, garsonun dağıttığı zehirli çatallar
+- [x] Vaka 1'in ana fikri: suçlu pasta değil, garson Yusuf'un dağıttığı zehirli tatlı çatalları
 - [x] Vakalar birbirine bağlı değil, her biri ayrı bir olay
 - [ ] Tekrar eden karakterler (vakaları veren amir, laboratuvar arkadaşı) — sonra
 
@@ -23,6 +23,7 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 - [ ] Veriyi bir kez elle oynayıp zorluğu kontrol et
 
 ### 3. Vaka ekranı
+- [x] Hızlı prototip: `prototype/vaka1.html` (tek dosya, sql.js, veritabanı içine gömülü; `python3 prototype/build.py` ile oluşturulur)
 - [ ] React + Vite + sql.js kurulumu
 - [ ] Vaka dosyası, şema görünümü, sorgu editörü, sonuç tablosu
 - [ ] Not defteri (ipuçlarını sabitleme)
@@ -47,6 +48,7 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 | 2026-12-11 | Kilitler XP ile açılır, ücret yok. |
 | 2026-12-11 | Vaka 1'in kaynağı pasta değil, 3 numaralı makinede kötü yıkanan çatallar. |
 | 2026-12-11 | Vaka 1 değişti: bulaşık makineleri çıkarıldı (ipucunu fazla kolay veriyordu). Kaynak garson Yusuf'un dağıttığı çatallar. Sadece onun çatalını alanlar hastalanıyor, gürültü yok. |
+| 2026-12-11 | Vaka 1 güncellendi: Hande çıkarıldı. Yusuf'un kutusundaki zehirli çatallar 7, 8 ve 9'un yarısına yetiyor, sonra temiz çatal veriyor. Zehirli çatalı alıp pasta yemeyenler sağlam. |
 | 2026-12-11 | Vakalar arasında ortak hikaye (K-7) yok. Her vaka ayrı. Şimdilik sadece Vaka 1'e odaklanılıyor. |
 
 ## İlerleme günlüğü
@@ -57,3 +59,5 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 - K-7 fikri bırakıldı: vakalar birbirinden bağımsız olacak.
 - Vaka 1'in veri üreteci yazıldı. 120 misafir, 15 tepsi, 3 makine. 3. makineden çatal alan 40 kişiden 31'i hastalanıyor. Pasta yiyenlerle yemeyenlerde hastalanma oranı neredeyse aynı (%23 / %25). Araya ilgisiz 2 başvuru (alerji, alkol) gürültü olarak eklendi.
 - Vaka 1 yeniden tasarlandı: makineler çıktı, suçlu garson Yusuf. 7, 8, 9 numaralı masalar tamamen, 10 numaralı masa yarı yarıya etkilendi. Toplam 32 hasta. Yusuf'un masalarında sağlam kalan 3 kişi ipucu: 2 çocuk (çatal yerine kaşık) ve yemekten önce ayrılan 1 kişi.
+- Vaka 1 tekrar güncellendi: Hande çıktı. Kural artık "zehirli tatlı çatalı + pasta = hasta". 19 hasta. 9 numaralı masada çatallar saatle ayrışıyor (22:13'e kadar zehirli, 22:33'ten sonra temiz).
+- İlk oynanabilir prototip yapıldı: olay raporu, tablolar, ipuçları, sorgu editörü, Türkçe hata mesajları, rapor formu ve XP.

@@ -21,69 +21,78 @@ Veri: `data/vaka1.sqlite` dosyasında. `python3 generators/vaka1_dugun.py` komut
 | `garsonlar` | garson_id, ad |
 | `menu` | yemek_id, yemek, tur |
 | `siparisler` | misafir_id, yemek_id (kim neyi yedi) |
-| `servis` | servis_id, misafir_id, esya (çatal/bıçak/kaşık), garson_id (eşyayı getiren garson), saat |
+| `servis` | servis_id, misafir_id, esya (çatal/bıçak/kaşık/tatlı çatalı/tatlı kaşığı), garson_id, saat |
 | `hastane_basvurulari` | basvuru_id, misafir_id, basvuru_saati, belirtiler, siddet |
 | `lab_sonuclari` | numune_id, numune, sonuc |
 
 ## Gizli gerçek
-Garson **Yusuf** temiz çatallar bitince depodaki bir kutudan çatal almış. Kutunun üstüne bir temizlik kimyasalı devrilmiş ve Yusuf bunu fark etmemiş. **Yusuf'un getirdiği çatalı kullanan herkes zehirlenmiş, başka kimse zehirlenmemiş.**
+Tatlı servisinde garson **Yusuf**'un temiz tatlı çatalları bitmiş. Depodan, üstüne temizlik kimyasalı devrilmiş bir kutudan çatal almış.
 
-- Yusuf'un kendi masaları olan **7, 8 ve 9** numaralı masalarda çatal alan herkes hasta.
-- **10 numaralı masanın** sorumlusu Hande. Ama Hande yoğun olduğu için masanın yarısına (5 kişi) çatalı Yusuf getirmiş. O 5 kişi hasta, diğer 5 kişi sağlam.
-- Toplam **32 kişi** zehirlenmiş.
-
-Yusuf'un masalarında sağlam kalan 3 kişi var. Bunlar ipucu:
-- **2 çocuk:** Çocuklara çatal değil sadece kaşık verilmiş.
-- **1 misafir yemekten önce ayrılmış:** Sipariş ve servis kaydı yok.
+- Kutudaki çatallar **7 ve 8 numaralı masalara** ve **9 numaralı masanın ilk 5 kişisine** yetmiş (22:02–22:13).
+- Kutu bitince Yusuf mutfaktan temiz çatal getirip 9 numaralı masanın kalanına onları vermiş (22:33–22:34).
+- Zehirli çatalı alan **22 yetişkin** var. Bunlardan pastayı o çatalla yiyen **19 kişi** zehirlenmiş.
+- **3 kişi** zehirli çatalı almış ama pasta yemediği için çatalı hiç kullanmamış ve sağlam kalmış.
+- Çocuklara tatlı çatalı değil tatlı kaşığı verilmiş, onlar da sağlam.
+- Pasta kendisi temiz. Pasta yiyen 92 kişiden 73'ü sağlam.
 
 ## Çözüm yolu
 
-**1. Kimler hasta?** (SELECT, ORDER BY)
+**1. Kimler hasta?**
 ```sql
 SELECT * FROM hastane_basvurulari ORDER BY basvuru_saati;
 ```
-32 başvuru var, belirtiler birbirine benziyor.
 
-**2. Pasta suçlu mu?** (JOIN, WHERE, alt sorgu)
+**2. Pasta suçlu mu?** Hastaların hepsi pasta yemiş. Pasta çok şüpheli görünüyor.
 ```sql
-SELECT COUNT(*)
-FROM hastane_basvurulari
-WHERE misafir_id NOT IN (SELECT misafir_id FROM siparisler WHERE yemek_id = 7);
+SELECT COUNT(*) FROM siparisler WHERE yemek_id = 7;
 ```
-Hastaların 10'u hiç pasta yememiş. Pasta yiyen 89 kişiden 67'si de sağlam. **Pasta açıklama değil.** Laboratuvar da yemeklerin hepsini temiz bulmuş.
+Ama 92 kişi pasta yemiş ve sadece 19'u hasta. Laboratuvar da pastayı temiz bulmuş. **Pasta gerekli ama yeterli değil.** Pastayla birlikte başka bir şey olmalı.
 
-**3. Hastalar nerede oturuyor?** (JOIN, GROUP BY)
+**3. Hastalar nerede oturuyor?**
 ```sql
 SELECT m.masa_no, COUNT(*) AS hasta
 FROM hastane_basvurulari h
 JOIN misafirler m ON m.misafir_id = h.misafir_id
 GROUP BY m.masa_no;
 ```
-Hastalar sadece 7, 8, 9 ve 10 numaralı masalarda. 7, 8 ve 9'un garsonu Yusuf. Ama 10'un garsonu Hande ve orada sadece 5 kişi hasta. **Garson tek başına açıklama değil gibi görünüyor.**
+Sadece 7, 8 ve 9 numaralı masalar. Üçünün de garsonu Yusuf.
 
-**4. Servis kaydına bak** (çoklu JOIN)
+**4. Pastayla birlikte ne geldi?**
 ```sql
 SELECT g.ad, s.esya, COUNT(*) AS kisi, COUNT(h.basvuru_id) AS hasta
 FROM servis s
 JOIN garsonlar g ON g.garson_id = s.garson_id
 LEFT JOIN hastane_basvurulari h ON h.misafir_id = s.misafir_id
-GROUP BY g.ad, s.esya;
+WHERE s.esya = 'tatlı çatalı'
+GROUP BY g.ad;
 ```
-**Yusuf'un getirdiği çatalı alan 32 kişinin 32'si hasta.** Yusuf'un getirdiği başka bir şey yok. 10 numaralı masada hasta olan 5 kişinin çatalını da Yusuf getirmiş.
+Hastaların hepsi Yusuf'tan tatlı çatalı almış.
+
+**5. 9 numaralı masada neden sadece bir kısmı hasta?**
+```sql
+SELECT m.ad, s.saat, h.basvuru_id IS NOT NULL AS hasta
+FROM servis s
+JOIN misafirler m ON m.misafir_id = s.misafir_id
+LEFT JOIN hastane_basvurulari h ON h.misafir_id = s.misafir_id
+WHERE m.masa_no = 9 AND s.esya = 'tatlı çatalı'
+ORDER BY s.saat;
+```
+22:13'e kadar dağıtılan çatallarda hastalar var, 22:33'ten sonrakilerde hiç yok. **Yusuf'un elindeki çatallar bir noktada değişmiş.**
 
 ## Rapor soruları ve cevap anahtarı
 | # | Soru | Cevap |
 |---|---|---|
-| 1 | Zehirlenmenin kaynağı ne? | Çatallar (pasta değil) |
+| 1 | Zehirlenmenin kaynağı ne? | Tatlı çatalları (pasta değil) |
 | 2 | Çatalları hangi garson dağıttı? | Yusuf |
-| 3 | Kaç kişi zehirlendi? | 32 |
+| 3 | Kaç kişi zehirlendi? | 19 |
 
 ## Neden işe yaradı? (çözümden sonra gösterilecek açıklama)
-- **Hastaların çoğunun pasta yemiş olması pastayı suçlu yapmaz.** Misafirlerin çoğu pasta yemiş. Hasta olanlarla olmayanlarda pasta yeme oranı neredeyse aynı. Bir şeyin suçlu olması için **onu yapanlarda belirgin şekilde daha sık** görülmesi gerekir.
-- **`masalar` tablosu yarım bir hikaye anlatıyordu.** Masanın sorumlu garsonu, o masaya her şeyi getiren kişi olmayabilir. Gerçek, daha ayrıntılı olan `servis` tablosundaydı.
-- **İstisnalar ipucudur.** Yusuf'un masalarında sağlam kalan çocuklar çatal almamıştı. Bu, kaynağın çatal olduğunu doğruluyor.
+- **Hastaların hepsinin pasta yemiş olması pastayı suçlu yapmaz.** Pasta yiyen 92 kişinin 73'ü sağlam. Pasta zehirlenmenin **yolu** oldu, **kaynağı** değil.
+- **İki koşul birlikte aranmalı.** Zehirlenmek için hem Yusuf'un erken dağıttığı çatalı almak hem de pastayı onunla yemek gerekiyordu. Çatalı alıp pasta yemeyen 3 kişi bunu kanıtlıyor.
+- **Saat sütunu gizli bir ipucuydu.** 9 numaralı masada 22:13'ten önce ve 22:33'ten sonra dağıtılan çatallar farklı sonuç veriyor.
 
 ## Tasarım notları
 - Bulaşık makineleri çıkarıldı. Bakım tarihleri ipucunu fazla kolay veriyordu.
-- Zehirli çatalı alan herkes hastalanıyor, başka kimse hastalanmıyor. Gürültü (ilgisiz başvuru) yok. İlk vaka olduğu için kesin ve çözülebilir olması önemli.
-- 10 numaralı masa tasarımın kilidi: oyuncuyu `masalar` tablosundan `servis` tablosuna geçmeye zorluyor.
+- Kural kesin: zehirli çatal + pasta = hasta. Başka hiç kimse hasta değil. Gürültü (ilgisiz başvuru) yok.
+- 9 numaralı masa tasarımın kilidi: oyuncuyu saat sütununa bakmaya zorluyor.
+- Zehirli çatalı alıp pasta yemeyen 3 kişi sabit: (masa 7, koltuk 6), (8, 2), (9, 4).

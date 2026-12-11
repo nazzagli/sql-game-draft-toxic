@@ -23,6 +23,6 @@ Rütbeler: Stajyer → Araştırmacı → Uzman → Baş Toksikolog.
 
 **Olay:** Bir düğünden sonraki gece onlarca misafir mide bulantısı ve kusmayla hastaneye başvuruyor. Herkes düğün pastasından şüpheleniyor.
 
-**Gerçek:** Suçlu pasta değil, **garson Yusuf'un hatası.** Temiz çatallar bitince depodan, üstüne temizlik kimyasalı devrilmiş bir kutudan çatal almış. Yusuf'un getirdiği çatalı kullanan herkes zehirleniyor, başka kimse zehirlenmiyor. Yusuf'un 3 masasının tamamı ve yardım ettiği bir masanın yarısı etkileniyor.
+**Gerçek:** Suçlu pasta değil, **garson Yusuf'un tatlı çatalları.** Temiz çatallar bitince depodan, üstüne temizlik kimyasalı devrilmiş bir kutudan çatal almış. Kutu 7 ve 8 numaralı masalara ve 9 numaralı masanın yarısına yetmiş, sonra temiz çatal vermiş. Zehirli çatalla pasta yiyenler hastalanıyor, çatalı alıp pasta yemeyenler sağlam kalıyor.
 
 Ayrıntılı tasarım ve çözüm: [vaka1.md](vaka1.md) (⚠️ spoiler)

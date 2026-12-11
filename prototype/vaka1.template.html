@@ -1,0 +1,237 @@
+<title>Zehir · Vaka 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: solda vaka dosyası (rapor, tablolar, ipuçları, rapor formu), sağda sorgu masası (editör + sonuç) */
+:root{
+  --bg:#ECEFEE; --panel:#FBFCFC; --line:#D3DAD8; --ink:#15211F; --muted:#5A6865;
+  --accent:#0E6B63; --accent-soft:#D6EAE7; --stamp:#B42318; --ok:#1F7A4D; --bad:#B42318; --code-bg:#F2F5F4;
+  --f-display:"Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1413; --panel:#151D1C; --line:#28332F; --ink:#E2E9E7; --muted:#8E9E9A;
+  --accent:#4CC4B4; --accent-soft:#16302C; --stamp:#F0705F; --ok:#5BC98F; --bad:#F0705F; --code-bg:#101716; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1413; --panel:#151D1C; --line:#28332F; --ink:#E2E9E7; --muted:#8E9E9A;
+  --accent:#4CC4B4; --accent-soft:#16302C; --stamp:#F0705F; --ok:#5BC98F; --bad:#F0705F; --code-bg:#101716; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-weight:800;font-stretch:75%;font-size:34px;letter-spacing:.04em;line-height:1}
+.logo span{color:var(--stamp)}
+.crumb{font-family:var(--f-mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.xp{font-family:var(--f-mono);font-size:13px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px}
+.xp b{color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.card h2{font-family:var(--f-display);font-weight:700;font-stretch:85%;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.file{position:relative}
+.file .stamp{position:absolute;top:14px;right:14px;font-family:var(--f-display);font-weight:800;font-stretch:75%;font-size:13px;letter-spacing:.12em;color:var(--stamp);border:2px solid var(--stamp);border-radius:4px;padding:1px 7px;transform:rotate(4deg)}
+.file h1{font-family:var(--f-display);font-weight:800;font-stretch:80%;font-size:28px;line-height:1.05;margin:2px 0 10px;text-wrap:balance}
+.file p{margin:0 0 8px;color:var(--ink)}
+.file .date{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.file .task{background:var(--accent-soft);border-radius:8px;padding:8px 10px;font-weight:600}
+.tables{display:flex;flex-direction:column;gap:2px}
+.tbl{border:0;background:none;text-align:left;padding:6px 8px;border-radius:8px;cursor:pointer;color:var(--ink);font:500 13.5px var(--f-mono);display:flex;justify-content:space-between;gap:8px}
+.tbl:hover,.tbl[aria-expanded="true"]{background:var(--accent-soft)}
+.tbl small{color:var(--muted);font-weight:400}
+.cols{font:12.5px/1.6 var(--f-mono);color:var(--muted);padding:2px 10px 8px 18px;word-break:break-word}
+.cols code{color:var(--ink)}
+.hint{border-top:1px solid var(--line);padding:8px 0}
+.hint:first-of-type{border-top:0}
+.hint button{border:0;background:none;color:var(--accent);font:600 13px var(--f-body);cursor:pointer;padding:0}
+.hint p{margin:6px 0 0;color:var(--muted)}
+.hint code{font-family:var(--f-mono);font-size:12.5px;color:var(--ink);background:var(--code-bg);padding:1px 4px;border-radius:4px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+select,input[type=number],textarea{width:100%;font:14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.btn{font:600 14px var(--f-body);border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mark{font-weight:700;margin-left:6px}
+.mark.ok{color:var(--ok)} .mark.bad{color:var(--bad)}
+.solved{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.solved h3{font-family:var(--f-display);font-weight:800;font-stretch:85%;font-size:20px;margin:0 0 6px;color:var(--ok)}
+.solved li{margin-bottom:6px;color:var(--muted)}
+.solved strong{color:var(--ink)}
+.editor{font:14px/1.55 var(--f-mono);min-height:150px;resize:vertical;background:var(--code-bg);tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+.kbd{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.err{border-left:3px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--panel));padding:10px 12px;border-radius:6px}
+.err b{color:var(--bad)}
+.err .raw{font:12px var(--f-mono);color:var(--muted);margin-top:4px;word-break:break-word}
+.meta{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-bottom:8px}
+.scroll{overflow:auto;max-height:440px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:13px var(--f-mono);font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line);padding:7px 10px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:6px 10px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.null{color:var(--muted);font-style:italic}
+.empty{color:var(--muted);padding:24px;text-align:center}
+.notes{min-height:90px;resize:vertical;font-size:13.5px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}.col.side{order:2}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">ZEHİ<span>R</span></div>
+      <div class="crumb">Vaka 1 · Başlangıç · 50 XP</div>
+    </div>
+    <div class="xp" id="xp">Rütbe: Stajyer · <b>0</b> XP</div>
+  </header>
+
+  <div class="grid">
+    <div class="col side">
+      <section class="card file">
+        <div class="stamp">ACİL</div>
+        <div class="date">14 Kasım 2026, Cumartesi · Olay raporu</div>
+        <h1>Düğün Pastası</h1>
+        <p>120 kişilik bir düğünden sonra, gece 23:30'dan itibaren misafirler mide bulantısı, kusma ve boğazda yanma şikâyetiyle hastaneye başvurmaya başladı.</p>
+        <p>Aileler düğün pastasından şüpheleniyor. Pastanenin adı sosyal medyada çoktan dolaşıyor.</p>
+        <p>Hastane kayıtları, misafir listesi, menü ve servis kayıtları sana iletildi.</p>
+        <p class="task">Zehirlenmenin kaynağını bul ve raporunu yaz.</p>
+      </section>
+
+      <section class="card">
+        <h2>Tablolar <span class="kbd">tıkla: sütunlar</span></h2>
+        <div class="tables" id="tables"></div>
+      </section>
+
+      <section class="card">
+        <h2>İpuçları</h2>
+        <div id="hints"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <h2>Sorgu</h2>
+        <textarea id="sql" class="editor" spellcheck="false" aria-label="SQL sorgusu">SELECT * FROM hastane_basvurulari
+ORDER BY basvuru_saati;</textarea>
+        <div class="bar">
+          <span class="kbd">Ctrl / ⌘ + Enter ile çalıştır</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="reset" title="Veritabanını başlangıç haline getir">Veritabanını sıfırla</button>
+            <button class="btn primary" id="run">Çalıştır</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Sonuç</h2>
+        <div id="out"><div class="empty">Veritabanı yükleniyor…</div></div>
+      </section>
+
+      <section class="card">
+        <h2>Rapor</h2>
+        <form id="report">
+          <label for="q1">1. Zehirlenmenin kaynağı ne?</label>
+          <select id="q1"><option value="">Seç…</option>
+            <option>Düğün pastası</option><option>Etli pilav</option><option>Tavuk şiş</option><option>Haydari</option><option>Ayran</option>
+            <option>Ana yemek çatalları</option><option>Tatlı çatalları</option><option>Kaşıklar</option></select>
+          <label for="q2">2. Bunu hangi garson servis etti?</label>
+          <select id="q2"><option value="">Seç…</option><option>Serdar</option><option>Nilay</option><option>Yusuf</option><option>Hande</option></select>
+          <label for="q3">3. Kaç kişi zehirlendi?</label>
+          <input type="number" id="q3" min="0" max="200" inputmode="numeric">
+          <div class="bar"><span class="kbd" id="rmsg"></span><button class="btn primary" type="submit">Raporu gönder</button></div>
+        </form>
+        <div class="solved" id="solved" hidden>
+          <h3>Vaka çözüldü · +50 XP</h3>
+          <ul>
+            <li><strong>Pasta zehirlenmenin yolu oldu, kaynağı değil.</strong> Hastaların hepsi pasta yemişti, ama pasta yiyen 92 kişinin 73'ü sağlamdı. Laboratuvar da pastayı temiz buldu.</li>
+            <li><strong>İki koşul birlikte aranmalıydı.</strong> Zehirlenmek için hem Yusuf'un dağıttığı ilk çatallardan birini almak hem de pastayı onunla yemek gerekiyordu. Çatalı alıp pasta yemeyen 3 kişi sağlam kaldı.</li>
+            <li><strong>Saat sütunu gizli ipucuydu.</strong> 9 numaralı masada 22:13'ten önce dağıtılan çatallarda hastalar var, 22:33'ten sonrakilerde yok. Yusuf'un temiz çatalları bitince depodan aldığı kutunun üstüne temizlik kimyasalı devrilmişti. Kutu bitince mutfaktan temiz çatal getirdi.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Not defteri</h2>
+        <textarea id="notes" class="notes" placeholder="Bulduklarını buraya yaz. Bu tarayıcıda saklanır." aria-label="Not defteri"></textarea>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
+<script>
+const DB_B64="__DB_B64__";
+const $=id=>document.getElementById(id);
+let SQL=null,db=null;
+const bytes=()=>Uint8Array.from(atob(DB_B64),c=>c.charCodeAt(0));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const HINTS=[
+  ['Nereden başlamalı?','Önce hastaları tanı: <code>SELECT * FROM hastane_basvurulari</code>. Sonra pastayı kimlerin yediğine bak: <code>siparisler</code> tablosunda pastanın <code>yemek_id</code> değeri 7.'],
+  ['Pasta gerçekten suçlu mu?','Pasta yiyen kaç kişi var, bunların kaçı hasta? Hastalar hangi masalarda oturuyor? <code>JOIN</code> ile <code>misafirler</code> tablosunu bağla ve <code>GROUP BY masa_no</code> kullan.'],
+  ['Pastayla birlikte ne geldi?','<code>servis</code> tablosuna bak: tatlıyla birlikte kime hangi eşyayı hangi garson, saat kaçta getirdi? 9 numaralı masadaki saatleri karşılaştır.'],
+];
+
+function trError(msg){
+  let m;
+  if(m=msg.match(/no such table: (\S+)/))return [`<code>${esc(m[1])}</code> adında bir tablo yok.`,'Soldaki tablo listesindeki adları kullan. Türkçe karakterler yok: <code>siparisler</code>, <code>misafirler</code>.'];
+  if(m=msg.match(/no such column: (\S+)/))return [`<code>${esc(m[1])}</code> adında bir sütun yok.`,'Bir metni arıyorsan tırnak içine almayı unutmuş olabilirsin: <code>WHERE ad = \'Yusuf\'</code>. Ya da sütunun adı farklı, tabloya tıklayıp bak.'];
+  if(m=msg.match(/ambiguous column name: (\S+)/))return [`<code>${esc(m[1])}</code> sütunu birden fazla tabloda var.`,'Önüne hangi tablodan geldiğini yaz: <code>misafirler.misafir_id</code> ya da kısaltmayla <code>m.misafir_id</code>.'];
+  if(m=msg.match(/near "(.*)": syntax error/))return [`<code>${esc(m[1])}</code> civarında yazım hatası var.`,'Virgülleri, parantezleri ve tırnakları kontrol et. Anahtar kelimelerin sırası: SELECT → FROM → JOIN → WHERE → GROUP BY → HAVING → ORDER BY.'];
+  if(/incomplete input/.test(msg))return ['Sorgu yarım kalmış.','Kapanmamış bir tırnak ya da parantez olabilir.'];
+  return ['Sorgu çalışmadı.','Aşağıdaki hata mesajına bak.'];
+}
+
+function run(){
+  if(!db)return;
+  const q=$('sql').value.trim();if(!q)return;
+  const t0=performance.now();
+  try{
+    const res=db.exec(q);const ms=Math.round(performance.now()-t0);
+    if(!res.length){$('out').innerHTML=`<div class="meta">${ms} ms</div><div class="empty">Sorgu çalıştı ama sonuç döndürmedi.</div>`;return}
+    const r=res[res.length-1];const LIM=500;
+    let h=`<div class="meta">${r.values.length} satır · ${ms} ms${r.values.length>LIM?` · ilk ${LIM} satır gösteriliyor`:''}</div><div class="scroll"><table><thead><tr>${r.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>`;
+    for(const row of r.values.slice(0,LIM))h+='<tr>'+row.map(v=>v===null?'<td class="null">NULL</td>':`<td>${esc(v)}</td>`).join('')+'</tr>';
+    $('out').innerHTML=h+'</tbody></table></div>';
+  }catch(e){const [a,b]=trError(e.message);
+    $('out').innerHTML=`<div class="err"><b>${a}</b><div>${b}</div><div class="raw">SQLite: ${esc(e.message)}</div></div>`}
+}
+
+function loadDB(){db=new SQL.Database(bytes());renderTables()}
+function renderTables(){
+  const names=db.exec("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")[0].values.map(v=>v[0]);
+  $('tables').innerHTML=names.map(n=>{const cnt=db.exec(`SELECT COUNT(*) FROM "${n}"`)[0].values[0][0];
+    const cols=db.exec(`PRAGMA table_info("${n}")`)[0].values.map(c=>`<code>${esc(c[1])}</code> <span>${esc(c[2]||'').toLowerCase()}</span>`).join(', ');
+    return `<button class="tbl" aria-expanded="false" data-t="${n}">${n}<small>${cnt} satır</small></button><div class="cols" hidden>${cols}<br><button class="hintlink btn" style="margin-top:6px;padding:4px 10px;font-size:12px" data-q="${n}">İlk 20 satırı göster</button></div>`}).join('');
+}
+$('tables').addEventListener('click',e=>{
+  const q=e.target.closest('[data-q]');if(q){$('sql').value=`SELECT * FROM ${q.dataset.q}\nLIMIT 20;`;run();return}
+  const b=e.target.closest('.tbl');if(!b)return;const open=b.getAttribute('aria-expanded')==='true';
+  b.setAttribute('aria-expanded',!open);b.nextElementSibling.hidden=open;
+});
+
+$('hints').innerHTML=HINTS.map((h,i)=>`<div class="hint"><button data-h="${i}">İpucu ${i+1}: ${h[0]}</button><p hidden>${h[1]}</p></div>`).join('');
+$('hints').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)b.nextElementSibling.hidden=false});
+
+$('run').onclick=run;
+$('sql').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}});
+$('reset').onclick=()=>{loadDB();$('out').innerHTML='<div class="empty">Veritabanı başlangıç haline döndü.</div>'};
+
+let xp=0;
+$('report').addEventListener('submit',e=>{
+  e.preventDefault();
+  const ans=[[$('q1'),'Tatlı çatalları'],[$('q2'),'Yusuf'],[$('q3'),'19']];
+  let ok=0;
+  ans.forEach(([el,want],i)=>{const lab=document.querySelector(`label[for="${el.id}"]`);lab.querySelector('.mark')?.remove();
+    const good=el.value.trim()===want;if(good)ok++;
+    if(el.value!=='')lab.insertAdjacentHTML('beforeend',`<span class="mark ${good?'ok':'bad'}">${good?'✓':'✗'}</span>`)});
+  if(ok===3){$('solved').hidden=false;$('rmsg').textContent='';if(!xp){xp=50;$('xp').innerHTML='Rütbe: Stajyer · <b>50</b> XP'}}
+  else $('rmsg').textContent=`${ok}/3 doğru. Verilere tekrar bak.`;
+});
+
+try{$('notes').value=localStorage.getItem('zehir-v1-notes')||''}catch(_){}
+$('notes').addEventListener('input',()=>{try{localStorage.setItem('zehir-v1-notes',$('notes').value)}catch(_){}});
+
+initSqlJs().then(S=>{SQL=S;loadDB();run()}).catch(()=>{$('out').innerHTML='<div class="err"><b>SQLite yüklenemedi.</b><div>Sayfayı yenilemeyi dene.</div></div>'});
+</script>

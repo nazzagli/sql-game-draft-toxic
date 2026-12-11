@@ -1,12 +1,14 @@
 """Vaka 1 — Düğün Pastası: veri üreteci.
 
-Gizli gerçek: Garson Yusuf temiz çatal bittiğinde depodaki bir kutudan
-çatal almış. Kutu, devrilmiş bir temizlik kimyasalına bulanmış. Yusuf'un
-dağıttığı çatalları kullanan herkes zehirleniyor, başka kimse
-zehirlenmiyor. Yusuf 3 masanın tamamına ve bir masanın yarısına çatal
-dağıtmış (o masanın asıl garsonu yoğun olduğu için yardım etmiş).
+Gizli gerçek: Tatlı servisinde garson Yusuf'un temiz tatlı çatalları
+bitmiş. Depodan, üstüne temizlik kimyasalı devrilmiş bir kutudan çatal
+almış. Kutudaki çatallar 7 ve 8 numaralı masalara ve 9 numaralı masanın
+yarısına yetmiş. Kutu bitince Yusuf mutfaktan temiz çatal getirip 9 numaralı
+masanın kalanına onları vermiş.
 
-Pasta masum ama çoğu kişi yediği için şüpheli görünür.
+Zehirli çatalı alıp pastayı o çatalla yiyenler zehirleniyor. Zehirli çatalı
+alıp pasta yemeyenler (çatalı hiç kullanmayanlar) sağlam kalıyor.
+Pasta kendisi temiz.
 
 Çalıştırma:  python3 generators/vaka1_dugun.py
 Çıktı:       data/vaka1.sqlite
@@ -25,8 +27,9 @@ KISI_PER_MASA = 10
 
 GARSONLAR = ["Serdar", "Nilay", "Yusuf", "Hande"]
 SUCLU_GARSON = 3                  # Yusuf
-SUCLU_TAM_MASALAR = [7, 8, 9]     # Yusuf'un kendi masaları
-YARIM_MASA = 10                   # asıl garsonu Hande, ama yarısına Yusuf çatal dağıttı
+ZEHIRLI_TAM_MASALAR = [7, 8]      # kutudaki çatallar bu masalara yetti
+YARIM_MASA = 9                    # ilk 5 kişiye kutudan, kalanlara temiz çatal
+PASTA_YEMEYENLER = {(7, 6), (8, 2), (9, 4)}   # zehirli çatalı alıp pasta yemeyen (masa, koltuk)
 
 ADLAR = ["Ayşe", "Mehmet", "Zeynep", "Ali", "Elif", "Mustafa", "Fatma", "Ahmet", "Emine", "Hüseyin",
          "Merve", "Hasan", "Selin", "Murat", "Deniz", "Burak", "Esra", "Emre", "Gizem", "Can",
@@ -144,7 +147,13 @@ def main():
             secim.add(1)
         secim.update(rnd.sample([2, 3], rnd.randint(0, 2)))
         secim.add(rnd.choice([4, 5, 6]))
-        if rnd.random() < 0.72:
+        koltuk = (mid - 1) % KISI_PER_MASA + 1
+        zehirli_koltuk = m[5] in ZEHIRLI_TAM_MASALAR or (m[5] == YARIM_MASA and koltuk <= 5)
+        if zehirli_koltuk and m[3] >= 10:
+            # zehirli çatalı alacak yetişkinler: 3 kişi hariç hepsi pasta yer
+            if (m[5], koltuk) not in PASTA_YEMEYENLER:
+                secim.add(PASTA_ID)
+        elif rnd.random() < 0.72:
             secim.add(PASTA_ID)   # çoğu kişi pasta yer, bu yüzden şüpheli görünür
         if rnd.random() < 0.35:
             secim.add(8)
@@ -153,30 +162,39 @@ def main():
     c.executemany("INSERT INTO siparisler VALUES (?,?)",
                   [(mid, y) for mid, s in yedikleri.items() for y in sorted(s)])
 
-    # Servis: çatal, bıçak, kaşık. Çocuklara sadece kaşık.
-    # Yarım masada (10) çatalları ilk 5 kişiye Yusuf, kalan 5 kişiye Hande getirir.
+    # Servis.
+    # Ana yemek (20:xx): yetişkinlere çatal, bıçak, kaşık; çocuklara kaşık. Masanın garsonu getirir.
+    # Tatlı (22:xx): yetişkinlere tatlı çatalı, çocuklara tatlı kaşığı. Masanın garsonu getirir.
     servis = []
-    catal_garsonu = {}
+    zehirli_catal = set()
     for m in misafirler:
         mid, masa = m[0], m[5]
         if mid == erken_ayrilan:
             continue
         g = masa_garson[masa]
         koltuk = (mid - 1) % KISI_PER_MASA + 1
+        cocuk = yas_of[mid] < 10
         saat = f"20:{(masa * 3 + rnd.randint(0, 4)):02d}"
-        if yas_of[mid] < 10:
+        if cocuk:
             servis.append((mid, "kaşık", g, saat))
-            continue
-        cg = SUCLU_GARSON if (masa == YARIM_MASA and koltuk <= 5) else g
-        catal_garsonu[mid] = cg
-        servis.append((mid, "çatal", cg, saat))
-        servis.append((mid, "bıçak", g, saat))
-        servis.append((mid, "kaşık", g, saat))
+        else:
+            for esya in ("çatal", "bıçak", "kaşık"):
+                servis.append((mid, esya, g, saat))
+        # tatlı servisi
+        if masa in ZEHIRLI_TAM_MASALAR or (masa == YARIM_MASA and koltuk <= 5):
+            tsaat = f"22:{2 + (masa - 7) * 5 + koltuk // 4:02d}"     # kutudan, erken
+            if not cocuk:
+                zehirli_catal.add(mid)
+        elif masa == YARIM_MASA:
+            tsaat = f"22:{31 + koltuk // 3:02d}"                    # kutu bitti, temiz çatal, geç
+        else:
+            tsaat = f"22:{(masa * 2 + rnd.randint(0, 6)) % 25:02d}"
+        servis.append((mid, "tatlı kaşığı" if cocuk else "tatlı çatalı", g, tsaat))
     servis.sort(key=lambda s: (s[3], s[0]))
     c.executemany("INSERT INTO servis (misafir_id, esya, garson_id, saat) VALUES (?,?,?,?)", servis)
 
-    # Hastalananlar: Yusuf'un getirdiği çatalı alan herkes, başka kimse değil
-    hasta_ids = sorted(mid for mid, g in catal_garsonu.items() if g == SUCLU_GARSON)
+    # Hastalananlar: zehirli tatlı çatalını alıp pasta yiyenler
+    hasta_ids = sorted(mid for mid in zehirli_catal if PASTA_ID in yedikleri.get(mid, set()))
     basvurular = []
     for mid in hasta_ids:
         dakika = rnd.randint(0, 150)
@@ -203,18 +221,17 @@ def main():
     # Özet ve tutarlılık kontrolleri
     hasta = set(hasta_ids)
     pasta = {mid for mid, s in yedikleri.items() if PASTA_ID in s}
-    print(f"Hastalanan: {len(hasta)}")
+    print(f"Zehirli tatlı çatalı alan: {len(zehirli_catal)}, hastalanan: {len(hasta)}")
     for masa in range(1, MASA_SAYISI + 1):
         kisiler = [m[0] for m in misafirler if m[5] == masa]
         h = sum(1 for k in kisiler if k in hasta)
         if h:
             print(f"  masa {masa:2d}: {h}/{len(kisiler)} hasta")
-    print(f"Hasta ve pasta yemiş: {len(hasta & pasta)}, hasta ama pasta yememiş: {len(hasta - pasta)}")
+    pasta_yemeyen = sorted(zehirli_catal - pasta)
+    print(f"Zehirli çatalı alıp pasta yemeyen (sağlam): {len(pasta_yemeyen)}")
     print(f"Pasta yiyip sağlam kalan: {len(pasta - hasta)}")
-    yusuf_masasi_saglam = [m[0] for m in misafirler if m[5] in SUCLU_TAM_MASALAR and m[0] not in hasta]
-    print(f"Yusuf'un masalarında sağlam kalan: {yusuf_masasi_saglam} (çocuklar + erken ayrılan)")
-    assert len(hasta - pasta) >= 2
-    assert all(masa_of[h] in SUCLU_TAM_MASALAR + [YARIM_MASA] for h in hasta)
+    assert hasta <= pasta
+    assert len(pasta_yemeyen) >= 3, "zehirli çatalı alıp pasta yemeyen en az 3 kişi olmalı"
     db.close()
     print(f"Yazıldı: {OUT}")
 
