@@ -1,0 +1,285 @@
+<title>Zehir · Vaka 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: solda vaka dosyası (rapor, tablolar, ipuçları, rapor formu), sağda sorgu masası (editör + sonuç) */
+:root{
+  --bg:#ECEFEE; --panel:#FBFCFC; --line:#D3DAD8; --ink:#15211F; --muted:#5A6865;
+  --accent:#0E6B63; --accent-soft:#D6EAE7; --stamp:#B42318; --ok:#1F7A4D; --bad:#B42318; --code-bg:#F2F5F4;
+  --f-display:"Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1413; --panel:#151D1C; --line:#28332F; --ink:#E2E9E7; --muted:#8E9E9A;
+  --accent:#4CC4B4; --accent-soft:#16302C; --stamp:#F0705F; --ok:#5BC98F; --bad:#F0705F; --code-bg:#101716; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1413; --panel:#151D1C; --line:#28332F; --ink:#E2E9E7; --muted:#8E9E9A;
+  --accent:#4CC4B4; --accent-soft:#16302C; --stamp:#F0705F; --ok:#5BC98F; --bad:#F0705F; --code-bg:#101716; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-weight:800;font-stretch:75%;font-size:34px;letter-spacing:.04em;line-height:1}
+.logo span{color:var(--stamp)}
+.crumb{font-family:var(--f-mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.xp{font-family:var(--f-mono);font-size:13px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px}
+.xp b{color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.card h2{font-family:var(--f-display);font-weight:700;font-stretch:85%;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.file{position:relative}
+.file .stamp{position:absolute;top:14px;right:14px;font-family:var(--f-display);font-weight:800;font-stretch:75%;font-size:13px;letter-spacing:.12em;color:var(--stamp);border:2px solid var(--stamp);border-radius:4px;padding:1px 7px;transform:rotate(4deg)}
+.file h1{font-family:var(--f-display);font-weight:800;font-stretch:80%;font-size:28px;line-height:1.05;margin:2px 0 10px;text-wrap:balance}
+.file p{margin:0 0 8px;color:var(--ink)}
+.file .date{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.file .task{background:var(--accent-soft);border-radius:8px;padding:8px 10px;font-weight:600}
+.tables{display:flex;flex-direction:column;gap:2px}
+.tbl{border:0;background:none;text-align:left;padding:6px 8px;border-radius:8px;cursor:pointer;color:var(--ink);font:500 13.5px var(--f-mono);display:flex;justify-content:space-between;gap:8px}
+.tbl:hover,.tbl[aria-expanded="true"]{background:var(--accent-soft)}
+.tbl small{color:var(--muted);font-weight:400}
+.cols{font:12.5px/1.6 var(--f-mono);color:var(--muted);padding:2px 10px 8px 18px;word-break:break-word}
+.cols code{color:var(--ink)}
+.hint{border-top:1px solid var(--line);padding:8px 0}
+.hint:first-of-type{border-top:0}
+.hint button{border:0;background:none;color:var(--accent);font:600 13px var(--f-body);cursor:pointer;padding:0}
+.hint p{margin:6px 0 0;color:var(--ink);line-height:1.55}
+.hint .draft{display:inline-block;margin-top:8px;font:500 12.5px var(--f-mono);color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:4px 8px}
+.hint code{font-family:var(--f-mono);font-size:12.5px;color:var(--ink);background:var(--code-bg);padding:1px 4px;border-radius:4px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+select,input[type=number],textarea{width:100%;font:14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.btn{font:600 14px var(--f-body);border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mark{font-weight:700;margin-left:6px}
+.mark.ok{color:var(--ok)} .mark.bad{color:var(--bad)}
+.solved{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.solved h3{font-family:var(--f-display);font-weight:800;font-stretch:85%;font-size:20px;margin:0 0 6px;color:var(--ok)}
+.solved li{margin-bottom:6px;color:var(--muted)}
+.solved strong{color:var(--ink)}
+.editor{font:14px/1.55 var(--f-mono);min-height:150px;resize:vertical;background:var(--code-bg);tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+.kbd{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.err{border-left:3px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--panel));padding:10px 12px;border-radius:6px}
+.err b{color:var(--bad)}
+.err .raw{font:12px var(--f-mono);color:var(--muted);margin-top:4px;word-break:break-word}
+.meta{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-bottom:8px}
+.scroll{overflow:auto;max-height:440px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:13px var(--f-mono);font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line);padding:7px 10px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:6px 10px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.null{color:var(--muted);font-style:italic}
+.empty{color:var(--muted);padding:24px;text-align:center}
+.notes{min-height:90px;resize:vertical;font-size:13.5px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}.col.side{order:2}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">ZEHİ<span>R</span></div>
+      <div class="crumb">Vaka 2 · Başlangıç · 100 XP</div>
+    </div>
+    <div class="xp" id="xp">Rütbe: Stajyer · <b>50</b> XP</div>
+  </header>
+
+  <div class="grid">
+    <div class="col side">
+      <section class="card file">
+        <div class="stamp">ACİL</div>
+        <div class="date">16 Ekim 2026, Cuma · Olay raporu</div>
+        <h1>Sessiz Fabrika</h1>
+        <p>Bir tekstil fabrikasında bu hafta işçiler baş dönmesi, bulantı ve gözlerde yanma şikâyetiyle revire gitmeye başladı. Fabrika iki vardiya çalışıyor: gündüz (08–16) ve gece (16–24).</p>
+        <p>Revir kayıtları, işçi listesi, vardiya planı ve puantaj sana iletildi.</p>
+        <p class="task">Zehirlenmenin kaynağını bul ve raporunu yaz.</p>
+      </section>
+
+      <section class="card">
+        <h2>Tablolar <span class="kbd">tıkla: tümünü göster</span></h2>
+        <div class="tables" id="tables"></div>
+      </section>
+
+      <section class="card">
+        <h2>İpuçları</h2>
+        <div id="hints"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <h2>Sorgu</h2>
+        <textarea id="sql" class="editor" spellcheck="false" aria-label="SQL sorgusu">SELECT * FROM revir
+ORDER BY revir_saati;</textarea>
+        <div class="bar">
+          <span class="kbd">Ctrl / ⌘ + Enter ile çalıştır</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="reset" title="Veritabanını başlangıç haline getir">Veritabanını sıfırla</button>
+            <button class="btn primary" id="run">Çalıştır</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Sonuç</h2>
+        <div id="out"><div class="empty">Veritabanı yükleniyor…</div></div>
+      </section>
+
+      <section class="card">
+        <h2>Rapor</h2>
+        <form id="report">
+          <label for="q1">1. Kaç işçi zehirlendi?</label>
+          <input type="number" id="q1" min="0" max="200" inputmode="numeric">
+          <label for="q2">2. Zehirlenmenin kaynağı ne?</label>
+          <input type="text" id="q2" autocomplete="off" placeholder="Bulduğun kaynağı kendi kelimelerinle yaz">
+          <div id="q3wrap" hidden>
+            <label for="q3">3. Devam sorusu: İlk hastalanan işçi kim?</label>
+            <input type="text" id="q3" autocomplete="off" placeholder="Ad ve soyad">
+          </div>
+          <div class="bar"><span class="kbd" id="rmsg"></span><button class="btn primary" type="submit">Raporu gönder</button></div>
+        </form>
+        <div class="solved" id="solved" hidden>
+          <h3>Vaka çözüldü · +100 XP</h3>
+          <ul>
+            <li><strong>Boya bölümü etkilenen yerdi, kaynak değil.</strong> Hastaların hepsi boya bölümündendi, ama bölümdeki 30 işçinin 13'ü hiç hastalanmadı. Bölümün tamamı suçlu olsaydı herkes etkilenirdi.</li>
+            <li><strong>Doğru soru "hangi parti?" idi.</strong> Hastaları vardiyada kullanılan boya partisine göre gruplayınca tek bir grup kaldı: B-17. Bu parti 2. hatta iki gün, 3. hatta bir gün kullanılmıştı. 1. hatta hiç kullanılmadığı için orada kimse hastalanmadı.</li>
+            <li><strong>İstisnalar kuralı doğruladı.</strong> B-17 vardiyalarında çalışıp sağlam kalan iki işçi maske takıyordu. Biri de B-17'nin kullanıldığı gün izinliydi.</li>
+            <li><strong>İlk vaka zinciri başlattı.</strong> İlk hastalanan Kemal Aksoy, 7 Ekim sabahı B-17 varillerini açıp boyayı karıştıran işçiydi. Ertesi gün tekrar revire geldiği için kayıt sayısı (18) hasta sayısından (17) fazlaydı.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Not defteri</h2>
+        <textarea id="notes" class="notes" placeholder="Bulduklarını buraya yaz. Bu tarayıcıda saklanır." aria-label="Not defteri"></textarea>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
+<script>
+const DB_B64="__DB_B64__";
+const $=id=>document.getElementById(id);
+let SQL=null,db=null;
+const bytes=()=>Uint8Array.from(atob(DB_B64),c=>c.charCodeAt(0));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=v=>v.toLocaleLowerCase('tr').replace(/ç/g,'c').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/\s+/g,' ').trim();
+
+const HINTS=[
+  ['Nereden başlamalı?','Önce revir kayıtlarına bak: kimler gelmiş, hangi şikâyetlerle, saat kaçta? Raporda kaç <em>işçinin</em> zehirlendiği soruluyor, kaç kayıt olduğu değil. Aynı kişi iki kez gelmiş olabilir.'],
+  ['Hastalar hangi bölümden?','Revir kayıtlarını işçi listesiyle eşleştir ve hastaları bölüme göre grupla. <code>GROUP BY</code> her bölüm için tek bir satır üretir, <code>COUNT</code> o satırdaki kişileri sayar.'],
+  ['Bölümün tamamı mı suçlu?','Herkes boya bölümünden şüpheleniyor. Ama boya bölümünde kaç kişi çalışıyor ve bunların kaçı hasta? Aynı bölümde çalışan herkes aynı malzemeyi mi kullandı? Vardiya planında her hattın her vardiyada hangi boyayı kullandığı yazıyor.'],
+  ['Hangi partide hasta var?','Revir kaydında işçinin o sırada çalıştığı vardiya yazıyor. Vardiyalar tablosuyla eşleştirip hastaları boya partisine göre grupla. <code>HAVING</code>, <code>WHERE</code> gibi süzer ama satırları değil grupları süzer: "en az şu kadar hastası olan partiler" gibi.'],
+  ['İlk hasta kim?','Bir zincirin başını bulmak için en erken kayda bak. <code>MIN(revir_saati)</code> en küçük saati verir. Kimin olduğunu görmek için kayıtları saate göre sıralayıp ilk satıra bakmak da işe yarar.'],
+];
+const DRAFTS=[
+`-- Kaç farklı işçi revire gelmiş?
+SELECT COUNT(DISTINCT ______)
+FROM revir;`,
+`-- Hastalar hangi bölümlerden?
+SELECT i.______, COUNT(DISTINCT r.isci_id) AS hasta
+FROM revir r
+JOIN isciler i ON i.isci_id = r.isci_id
+GROUP BY i.______
+ORDER BY hasta DESC;`,
+`-- Boya bölümünde her hat ve vardiyada kaç işçi var, kaçı hasta?
+SELECT i.hat, i.vardiya,
+       COUNT(DISTINCT i.isci_id) AS isci,
+       COUNT(DISTINCT r.isci_id) AS hasta
+FROM isciler i
+LEFT JOIN revir r ON r.isci_id = i.isci_id
+WHERE i.bolum = '______'
+GROUP BY i.hat, i.______;`,
+`-- Hangi boya partilerinde en az 3 hasta çıktı?
+SELECT v.boya_partisi, COUNT(DISTINCT r.isci_id) AS hasta
+FROM revir r
+JOIN vardiyalar v ON v.vardiya_id = r.______
+GROUP BY v.boya_partisi
+HAVING COUNT(DISTINCT r.isci_id) >= ______;`,
+`-- İlk revir kaydı kime ait?
+SELECT r.revir_saati, i.ad, i.soyad, i.gorev, i.hat, i.vardiya
+FROM revir r
+JOIN isciler i ON i.isci_id = r.isci_id
+ORDER BY r.______
+LIMIT 1;`,
+];
+
+function trError(msg){
+  let m;
+  if(m=msg.match(/no such table: (\S+)/))return [`<code>${esc(m[1])}</code> adında bir tablo yok.`,'Soldaki tablo listesindeki adları kullan. Türkçe karakterler yok: <code>isciler</code>, <code>revir</code>.'];
+  if(m=msg.match(/no such column: (\S+)/))return [`<code>${esc(m[1])}</code> adında bir sütun yok.`,'Bir metni arıyorsan tırnak içine almayı unutmuş olabilirsin: <code>WHERE bolum = \'boya\'</code>. Ya da sütunun adı farklı, tabloya tıklayıp bak.'];
+  if(m=msg.match(/ambiguous column name: (\S+)/))return [`<code>${esc(m[1])}</code> sütunu birden fazla tabloda var.`,'Önüne hangi tablodan geldiğini yaz: <code>isciler.isci_id</code> ya da kısaltmayla <code>i.isci_id</code>.'];
+  if(/misuse of aggregate/.test(msg))return ['COUNT gibi bir fonksiyon WHERE içinde kullanılamaz.','Grupları süzmek için <code>WHERE</code> yerine <code>GROUP BY</code>\'dan sonra <code>HAVING</code> kullan.'];
+  if(m=msg.match(/near "(.*)": syntax error/))return [`<code>${esc(m[1])}</code> civarında yazım hatası var.`,'Virgülleri, parantezleri ve tırnakları kontrol et. Anahtar kelimelerin sırası: SELECT → FROM → JOIN → WHERE → GROUP BY → HAVING → ORDER BY.'];
+  if(/incomplete input/.test(msg))return ['Sorgu yarım kalmış.','Kapanmamış bir tırnak ya da parantez olabilir.'];
+  return ['Sorgu çalışmadı.','Aşağıdaki hata mesajına bak.'];
+}
+
+function run(){
+  if(!db)return;
+  const q=$('sql').value.trim();if(!q)return;
+  if(q.includes('______')){$('out').innerHTML='<div class="err"><b>Boşluklar henüz doldurulmamış.</b><div><code>______</code> yazan yerlere doğru sütun adını ya da değeri yaz, sonra tekrar çalıştır. İpucu metni neyin gelmesi gerektiğini anlatıyor.</div></div>';return}
+  const t0=performance.now();
+  try{
+    const res=db.exec(q);const ms=Math.round(performance.now()-t0);
+    if(!res.length){$('out').innerHTML=`<div class="meta">${ms} ms</div><div class="empty">Sorgu çalıştı ama sonuç döndürmedi.</div>`;return}
+    const r=res[res.length-1];const LIM=500;
+    let h=`<div class="meta">${r.values.length} satır · ${ms} ms${r.values.length>LIM?` · ilk ${LIM} satır gösteriliyor`:''}</div><div class="scroll"><table><thead><tr>${r.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>`;
+    for(const row of r.values.slice(0,LIM))h+='<tr>'+row.map(v=>v===null?'<td class="null">NULL</td>':`<td>${esc(v)}</td>`).join('')+'</tr>';
+    $('out').innerHTML=h+'</tbody></table></div>';
+  }catch(e){const [a,b]=trError(e.message);
+    $('out').innerHTML=`<div class="err"><b>${a}</b><div>${b}</div><div class="raw">SQLite: ${esc(e.message)}</div></div>`}
+}
+
+function loadDB(){db=new SQL.Database(bytes());renderTables()}
+function renderTables(){
+  const names=db.exec("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")[0].values.map(v=>v[0]);
+  const ORDER=['revir','isciler','vardiyalar','puantaj'];
+  names.sort((a,b)=>{const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
+  $('tables').innerHTML=names.map(n=>{const cnt=db.exec(`SELECT COUNT(*) FROM "${n}"`)[0].values[0][0];
+    const cols=db.exec(`PRAGMA table_info("${n}")`)[0].values.map(c=>`<code>${esc(c[1])}</code> <span>${esc(c[2]||'').toLowerCase()}</span>`).join(', ');
+    return `<button class="tbl" aria-expanded="false" data-t="${n}">${n}<small>${cnt} satır</small></button><div class="cols" hidden>${cols}</div>`}).join('');
+}
+$('tables').addEventListener('click',e=>{
+  const b=e.target.closest('.tbl');if(!b)return;const open=b.getAttribute('aria-expanded')==='true';
+  $('tables').querySelectorAll('.tbl').forEach(x=>{x.setAttribute('aria-expanded','false');x.nextElementSibling.hidden=true});
+  if(!open){b.setAttribute('aria-expanded','true');b.nextElementSibling.hidden=false;$('sql').value=`SELECT * FROM ${b.dataset.t};`;run()}
+});
+
+$('hints').innerHTML=HINTS.map((h,i)=>`<div class="hint"><button data-h="${i}" data-stage="0" aria-expanded="false">İpucu ${i+1}</button><span class="kbd hnext" hidden> · devamı için tekrar tıkla</span><p hidden>${h[1]}</p><button class="draft" data-d="${i}" hidden>SQL taslağını göster ↗</button></div>`).join('');
+$('hints').addEventListener('click',e=>{
+  const d=e.target.closest('[data-d]');
+  if(d){const ta=$('sql');ta.value=DRAFTS[+d.dataset.d];ta.scrollIntoView({behavior:'smooth',block:'center'});ta.focus({preventScroll:true});const k=ta.value.indexOf('______');if(k>=0)ta.setSelectionRange(k,k+6);
+    $('out').innerHTML='<div class="empty">Taslak sorgu kısmına geldi. <b>______</b> yazan boşlukları doldurup çalıştır.</div>';return}
+  const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.h,box=b.parentElement,st=+b.dataset.stage;
+  if(st===0){b.textContent=`İpucu ${i+1}: ${HINTS[i][0]}`;box.querySelector('.hnext').hidden=false;b.dataset.stage='1'}
+  else if(st===1){box.querySelector('.hnext').hidden=true;box.querySelector('p').hidden=false;box.querySelector('.draft').hidden=false;b.setAttribute('aria-expanded','true');b.dataset.stage='2'}});
+
+$('run').onclick=run;
+$('sql').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}});
+$('reset').onclick=()=>{loadDB();$('out').innerHTML='<div class="empty">Veritabanı başlangıç haline döndü.</div>'};
+
+let solved=false;
+$('report').addEventListener('submit',e=>{
+  e.preventDefault();
+  const ans=[[$('q1'),v=>v.trim()==='17'],[$('q2'),v=>/b ?-? ?17/.test(norm(v))],[$('q3'),v=>{const t=norm(v);return /kemal/.test(t)||/aksoy/.test(t)}]];
+  let ok=0,sourceOk=false;const open=!$('q3wrap').hidden;
+  ans.forEach(([el,want])=>{const lab=document.querySelector(`label[for="${el.id}"]`);lab.querySelector('.mark')?.remove();
+    if(el.id==='q3'&&!open)return;
+    const good=want(el.value);if(good)ok++;
+    if(el.id==='q2')sourceOk=good;
+    if(el.value!=='')lab.insertAdjacentHTML('beforeend',`<span class="mark ${good?'ok':'bad'}">${good?'✓':'✗'}</span>`)});
+  if(sourceOk&&!open){$('q3wrap').hidden=false;$('q3').focus();$('rmsg').textContent='Kaynağı buldun. Bir soru daha var.';return}
+  if(ok===3){$('solved').hidden=false;$('rmsg').textContent='';if(!solved){solved=true;$('xp').innerHTML='Rütbe: Stajyer · <b>150</b> XP'}}
+  else $('rmsg').textContent=`${ok}/${open?3:2} doğru. Verilere tekrar bak.`;
+});
+
+try{$('notes').value=localStorage.getItem('zehir-v2-notes')||''}catch(_){}
+$('notes').addEventListener('input',()=>{try{localStorage.setItem('zehir-v2-notes',$('notes').value)}catch(_){}});
+
+initSqlJs().then(S=>{SQL=S;loadDB();run()}).catch(()=>{$('out').innerHTML='<div class="err"><b>SQLite yüklenemedi.</b><div>Sayfayı yenilemeyi dene.</div></div>'});
+</script>
