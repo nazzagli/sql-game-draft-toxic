@@ -45,3 +45,4 @@ Boya partisi **B-17** tedarikçiden bozuk gelmiş. 2. hatta 7 ve 8 Ekim'de, 3. h
 1. Kaç işçi zehirlendi? → **17**
 2. Kaynak ne? (serbest metin, "B-17" geçmesi yeterli) → **B-17 boya partisi**
 3. Devam sorusu, kaynak doğruysa açılır: İlk hastalanan kim? ("Kemal" ya da "Aksoy" yeterli) → **Kemal Aksoy**
+4. Ekstra soru, vaka çözülünce açılır, isteğe bağlı (+20 XP): B-17 vardiyalarında çalışıp hastalanmayanları ne korudu? ("maske" geçmesi yeterli) → **Maske**

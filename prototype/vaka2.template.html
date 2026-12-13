@@ -146,8 +146,18 @@ ORDER BY revir_saati;</textarea>
           <ul>
             <li><strong>Boya bölümü etkilenen yerdi, kaynak değil.</strong> Hastaların hepsi boya bölümündendi, ama bölümdeki 30 işçinin 13'ü hiç hastalanmadı. Bölümün tamamı suçlu olsaydı herkes etkilenirdi.</li>
             <li><strong>Doğru soru "hangi parti?" idi.</strong> Hastaları vardiyada kullanılan boya partisine göre gruplayınca tek bir grup kaldı: B-17. Bu parti 2. hatta iki gün, 3. hatta bir gün kullanılmıştı. 1. hatta hiç kullanılmadığı için orada kimse hastalanmadı.</li>
-            <li><strong>İstisnalar kuralı doğruladı.</strong> B-17 vardiyalarında çalışıp sağlam kalan iki işçi maske takıyordu. Biri de B-17'nin kullanıldığı gün izinliydi.</li>
             <li><strong>İlk vaka zinciri başlattı.</strong> İlk hastalanan Kemal Aksoy, 7 Ekim sabahı B-17 varillerini açıp boyayı karıştıran işçiydi. Ertesi gün tekrar revire geldiği için kayıt sayısı (18) hasta sayısından (17) fazlaydı.</li>
+          </ul>
+        </div>
+        <div class="solved" id="extra" hidden>
+          <h3 style="color:var(--accent)">Ekstra soru · +20 XP</h3>
+          <p style="margin:0 0 4px">B-17 kullanılan vardiyalarda çalışıp hiç hastalanmayan işçiler var. Onları ne korudu?</p>
+          <form id="extraForm">
+            <input type="text" id="q4" autocomplete="off" aria-label="Ekstra soru cevabı" placeholder="Kendi kelimelerinle yaz">
+            <div class="bar"><span class="kbd" id="emsg"></span><button class="btn" type="submit">Cevapla</button></div>
+          </form>
+          <ul id="extraOk" hidden>
+            <li><strong>Maske.</strong> B-17 vardiyalarında çalışıp sağlam kalan iki işçinin puantajında maske "evet" yazıyordu. Bu da zehrin havaya karışan bir şey olduğunu doğruluyor. Bir işçi de B-17'nin kullanıldığı gün izinliydi, o yüzden hiç maruz kalmadı.</li>
           </ul>
         </div>
       </section>
@@ -263,7 +273,8 @@ $('run').onclick=run;
 $('sql').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}});
 $('reset').onclick=()=>{loadDB();$('out').innerHTML='<div class="empty">Veritabanı başlangıç haline döndü.</div>'};
 
-let solved=false;
+let solved=false,extraDone=false,xp=50;
+const showXP=()=>{$('xp').innerHTML=`Rütbe: Stajyer · <b>${xp}</b> XP`};
 $('report').addEventListener('submit',e=>{
   e.preventDefault();
   const ans=[[$('q1'),v=>v.trim()==='17'],[$('q2'),v=>/b ?-? ?17/.test(norm(v))],[$('q3'),v=>{const t=norm(v);return /kemal/.test(t)||/aksoy/.test(t)}]];
@@ -274,8 +285,14 @@ $('report').addEventListener('submit',e=>{
     if(el.id==='q2')sourceOk=good;
     if(el.value!=='')lab.insertAdjacentHTML('beforeend',`<span class="mark ${good?'ok':'bad'}">${good?'✓':'✗'}</span>`)});
   if(sourceOk&&!open){$('q3wrap').hidden=false;$('q3').focus();$('rmsg').textContent='Kaynağı buldun. Bir soru daha var.';return}
-  if(ok===3){$('solved').hidden=false;$('rmsg').textContent='';if(!solved){solved=true;$('xp').innerHTML='Rütbe: Stajyer · <b>150</b> XP'}}
+  if(ok===3){$('solved').hidden=false;$('rmsg').textContent='';if(!solved){solved=true;xp+=100;showXP();$('extra').hidden=false}}
   else $('rmsg').textContent=`${ok}/${open?3:2} doğru. Verilere tekrar bak.`;
+});
+
+$('extraForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(/maske/.test(norm($('q4').value))){$('extraOk').hidden=false;$('emsg').textContent='';$('extraForm').hidden=true;if(!extraDone){extraDone=true;xp+=20;showXP()}}
+  else $('emsg').textContent='Değil. B-17 vardiyalarında çalışanların puantaj kayıtlarına bak.';
 });
 
 try{$('notes').value=localStorage.getItem('zehir-v2-notes')||''}catch(_){}

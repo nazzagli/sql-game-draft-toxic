@@ -24,18 +24,18 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 
 ### 3. Vaka ekranı
 - [x] Hızlı prototip: `prototype/vaka1.html` (tek dosya, sql.js, veritabanı içine gömülü; `python3 prototype/build.py` ile oluşturulur)
-- [ ] React + Vite + sql.js kurulumu
-- [ ] Vaka dosyası, şema görünümü, sorgu editörü, sonuç tablosu
+- [x] React + Vite + sql.js kurulumu (`web/`, `npm run dev` / `npm run build`)
+- [x] Vaka dosyası, şema görünümü, sorgu editörü, sonuç tablosu
 - [ ] Not defteri (ipuçlarını sabitleme)
-- [ ] Rapor formu ve XP
-- [ ] Yeni başlayanlar için Türkçe hata mesajları
+- [x] Rapor formu ve XP (vakalar arasında taşınıyor, tarayıcıda saklanıyor)
+- [x] Yeni başlayanlar için Türkçe hata mesajları
 
 ### 4. Oyun testi
 - [ ] 2–3 kişiye oynat: nerede takıldılar, ne kadar sürdü, sıkıldılar mı?
 - [ ] Bulgulara göre düzelt
 
 ### 5. Genişletme
-- [ ] Vaka listesi sayfası, XP ve rütbeler
+- [x] Vaka listesi sayfası, XP ve rütbeler
 - [x] Vaka 2: Sessiz Fabrika — veri üreteci, çözüm belgesi, prototip (`prototype/vaka2.html`)
 - [ ] Vaka 3–6
 - [ ] Yayınlama (GitHub Pages ya da Vercel)
@@ -51,6 +51,7 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 | 2026-12-11 | Vaka 1 güncellendi: Hande çıkarıldı. Yusuf'un kutusundaki zehirli çatallar 7, 8 ve 9'un yarısına yetiyor, sonra temiz çatal veriyor. Zehirli çatalı alıp pasta yemeyenler sağlam. |
 | 2026-12-11 | Vaka 1 sadeleştirildi: seçim yok, `siparisler` ve `lab_sonuclari` kaldırıldı, `servis` misafir başına iki satır (yemek + eşya). Kaynak sorusu açık uçlu, garson sorusu devam sorusu. |
 | 2026-12-13 | Vaka 2 "Kuyu" yerine "Sessiz Fabrika" oldu: GROUP BY + HAVING + MIN. Kaynak tabloda duran bir değer (B-17 boya partisi); havalandırma gibi tahmin gerektiren kaynaklar elendi. İlk hastayı bulmak devam sorusu. |
+| 2026-12-13 | Site tasarımı karanlık ve gerilimli. Vaka 2 için Vaka 1 çözülmüş olmalı (50 XP). Maske sorusu isteğe bağlı ekstra soru (+20 XP). |
 | 2026-12-11 | Vakalar arasında ortak hikaye (K-7) yok. Her vaka ayrı. Şimdilik sadece Vaka 1'e odaklanılıyor. |
 
 ## İlerleme günlüğü
@@ -71,4 +72,6 @@ Bu dosya projenin planını ve ilerlemesini tutar. Her çalışma oturumundan so
 - Vaka 2 tasarlandı: önce Kuyu, sonra HAVING için yemek festivali ve fabrika konuşuldu. Fabrika seçildi, kaynak sadeleştirildi (bozuk boya partisi B-17).
 - `generators/vaka2_fabrika.py` → `data/vaka2.sqlite`: 80 işçi, 10 iş günü, 17 hasta, ilk hasta Kemal Aksoy. Çözüm: `docs/vaka2.md`.
 - `prototype/vaka2.html` yapıldı, Naz oynayıp çözdü. `prototype/build.py` artık vaka numarası alıyor.
-- Sıradaki: sitenin arayüzü.
+- Vaka 2'ye isteğe bağlı maske sorusu eklendi.
+- Site kuruldu (`web/`, React + Vite): ana sayfa, vaka dosyaları (klasör kartları, kilitler, rütbeler), vaka ekranı. Karanlık tema. Vaka içerikleri `web/src/cases/vakaN.js` dosyalarında.
+- Sıradaki: siteyi Naz'la birlikte gözden geçirmek, sonra yayınlamak (GitHub Pages).
